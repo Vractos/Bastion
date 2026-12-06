@@ -23,6 +23,13 @@ python3 -m http.server --directory website 8000
 The Copy button needs `localhost` or HTTPS for clipboard access. On a `file://` page it
 selects the command instead.
 
+## Publishing
+
+`.github/workflows/pages.yml` publishes this folder to GitHub Pages whenever a push to `main`
+changes it. It can also be started by hand from the Actions tab. This README is not
+published; `icons/README.md` is, because it holds the logos' licences. The custom domain is
+set in the repository's Settings > Pages, with a CNAME record that points to the Pages host.
+
 ## Keeping it true
 
 - The page states facts about the app: the 24-hour cooldown, the browsers Bastion reads, the
