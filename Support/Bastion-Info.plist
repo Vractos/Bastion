@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged into the generated Info.plist (GENERATE_INFOPLIST_FILE stays on): only what has no INFOPLIST_KEY_ setting.
+     The schemes must match OpenLink.schemes in Packages/BastionCore/Sources/BastionCore/Watching/OpenLink.swift. -->
+<plist version="1.0"><dict>
+  <key>CFBundleURLTypes</key>
+  <array><dict>
+    <key>CFBundleURLName</key><string>$(PRODUCT_BUNDLE_IDENTIFIER).open</string>
+    <key>CFBundleTypeRole</key><string>Viewer</string>
+    <key>CFBundleURLSchemes</key><array><string>$(BASTION_URL_SCHEME)</string></array>
+  </dict></array>
+</dict></plist>

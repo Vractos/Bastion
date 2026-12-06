@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark light">
+<title>Blocked</title>
+<style>
+  /* Must match Bastion/Design/Theme.swift (bastionWindow, bastionText, bastionTextSecondary,
+     bastionTextTertiary, bastionSurfaceSelected, bastionBorder, onBastionAccentFill). The
+     shadow is the open button's own; nothing in the app has to match it. */
+  :root {
+    --background: #141312; --text: #F2EFEA; --secondary: #ABA69E; --tertiary: #8A857D;
+    --surface-selected: #292724; --hairline: #2B2926; --on-accent: #1A1408; --shadow: #00000066;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --background: #FBFAF8; --text: #1B1A18; --secondary: #5C5852; --tertiary: #6E6962;
+      --surface-selected: #E4E1DA; --hairline: #E0DDD6; --shadow: #1B1A181F;
+    }
+  }
+  /* The accent chosen in Settings, as a foreground: the fill colour on dark, a deeper shade
+     on light. Must match Bastion/Design/AccentPreset+Colors.swift. The script sets
+     data-accent to one of these names only; anything else stays amber. */
+  :root { --accent: #E8B15C; }
+  :root[data-accent="blue"] { --accent: #7FB2E6; }
+  :root[data-accent="green"] { --accent: #86C59B; }
+  :root[data-accent="rose"] { --accent: #E88C9A; }
+  :root[data-accent="violet"] { --accent: #A99AE8; }
+  @media (prefers-color-scheme: light) {
+    :root { --accent: #835508; }
+    :root[data-accent="blue"] { --accent: #1F5C99; }
+    :root[data-accent="green"] { --accent: #2B6E45; }
+    :root[data-accent="rose"] { --accent: #A63A4E; }
+    :root[data-accent="violet"] { --accent: #5B45B0; }
+  }
+  /* The accent as a fill, for the Open button: the same colour as the foreground on dark;
+     on light only amber's fill differs. Must match Bastion/Design/AccentPreset+Colors.swift
+     (`fill`). */
+  :root { --accent-fill: #E8B15C; }
+  :root[data-accent="blue"] { --accent-fill: #7FB2E6; }
+  :root[data-accent="green"] { --accent-fill: #86C59B; }
+  :root[data-accent="rose"] { --accent-fill: #E88C9A; }
+  :root[data-accent="violet"] { --accent-fill: #A99AE8; }
+  @media (prefers-color-scheme: light) {
+    :root { --accent-fill: #E6AC50; }
+  }
+  /* Gotcha: a display set below would otherwise win over the hidden attribute. */
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 48px 120px; display: flex; flex-direction: column;
+    background: var(--background); color: var(--text);
+    font: 13px/1.4 -apple-system, "SF Pro Text", system-ui, sans-serif;
+  }
+  header { display: flex; align-items: center; gap: 10px; font-weight: 600; line-height: 18px; color: var(--secondary); }
+  header svg { flex: none; }
+  main { margin: auto 0; width: 100%; max-width: 480px; }
+  #label {
+    display: flex; align-items: center; height: 20px;
+    font-size: 11px; font-weight: 600; line-height: 14px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--accent);
+  }
+  #label.quiet { color: var(--tertiary); }
+  #sentence { margin: 12px 0 0; font-size: 20px; font-weight: 500; line-height: 26px; }
+  #countdown {
+    margin: 16px 0 0; font: 300 144px/1 -apple-system, "SF Pro Display", system-ui, sans-serif;
+    letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+  }
+  #countdown:empty { display: none; }
+  #line { display: none; margin: 20px 0 0; height: 2px; border-radius: 999px; background: var(--secondary); }
+  #line.shown { display: block; }
+  #detail { margin: 24px 0 0; line-height: 18px; color: var(--secondary); }
+  /* Gotcha: `~`, not `+`: #segments sits between the line and the detail even when hidden. */
+  #line.shown ~ #detail { margin-top: 12px; }
+  /* An opens limit's day, one piece per open: the used ones drawn, the ones left faint. */
+  #segments { display: none; margin: 20px 0 0; gap: 6px; height: 2px; }
+  #segments.shown { display: flex; }
+  #segments.shown + #detail { margin-top: 12px; }
+  #segments span { flex: 1 1 0; height: 2px; background: var(--hairline); }
+  #segments span.used { background: var(--secondary); }
+  #open-row { display: flex; align-items: center; gap: 16px; margin: 28px 0 0; }
+  .open-button {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 20px;
+    border-radius: 999px; background: var(--accent-fill); color: var(--on-accent); box-shadow: 0 2px 8px var(--shadow);
+    font-weight: 600; line-height: 18px; text-decoration: none; white-space: nowrap; cursor: default;
+  }
+  .open-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* While the gap runs: drawn as waiting, and not a link at all until it ends. */
+  .open-button[aria-disabled="true"] {
+    background: var(--surface-selected); color: var(--tertiary); box-shadow: none; font-weight: 500; pointer-events: none;
+  }
+  #open-note { margin: 0; color: var(--tertiary); font-size: 12px; line-height: 16px; white-space: pre-line; }
+  /* The foot has a fixed height whatever the message, so the centred block never moves:
+     a slot of two 20 px lines for the message, bottom-aligned, then the footer line. */
+  #foot {
+    flex: none; display: flex; flex-direction: column; justify-content: flex-end; gap: 16px;
+    height: 72px; max-width: 480px;
+  }
+  #message-slot { flex: none; display: flex; flex-direction: column; justify-content: flex-end; height: 40px; overflow: clip; }
+  /* The person's own line, so in quotes and never in the accent: Bastion carries it, it
+     does not say it. Two lines at most, cut with an ellipsis. */
+  #message {
+    margin: 0; font-size: 15px; line-height: 20px; color: var(--secondary); max-height: 40px; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  footer { color: var(--tertiary); font-size: 12px; line-height: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+    <path d="M9 42V24a15 15 0 0 1 30 0V42" fill="none" stroke="currentColor" stroke-width="6"/>
+    <path d="M18 42V24a6 6 0 0 1 12 0V42Z" fill="currentColor"/>
+  </svg>
+  Bastion
+</header>
+<main>
+  <div id="label"></div>
+  <p id="sentence"></p>
+  <div id="countdown" role="timer"></div>
+  <div id="line"></div>
+  <div id="segments" aria-hidden="true"></div>
+  <p id="detail"></p>
+  <div id="open-row" hidden>
+    <a id="open" class="open-button" hidden></a>
+    <p id="open-note" hidden></p>
+  </div>
+</main>
+<div id="foot">
+  <div id="message-slot"><p id="message"></p></div>
+  <footer id="footer"></footer>
+</div>
+<script>
+  // Everything shown comes from the address this page was opened with, and is inserted as
+  // text (textContent), never as HTML: the site name and message must not be able to inject
+  // markup.
+  //
+  // Gotcha: this page never opens the blocked site by itself. Its clock cannot know whether
+  // the block is really over, and going too early made the tab flash to the site and back.
+  // The Bastion app sends the tab back to `url` once the block has ended (ShieldReturn).
+  //
+  // The one exception to "never offers an unblock button" is an opens limit's Open button.
+  // It does not unblock anything itself: it is a bastion:// link that asks the Bastion app,
+  // which asks the daemon, and the daemon decides whether an open may start. The page builds
+  // that link from parts it checks (`openLink`), never from an address taken from the query.
+  const parameters = new URLSearchParams(location.search);
+  const domain = parameters.get("domain") || "This site";
+  const reason = parameters.get("reason") || "alwaysOn";
+  const until = Number(parameters.get("until"));       // seconds since 1970; sessions and schedules
+  const clockHours = parameters.get("clock");           // with "until": the app's clock, "12" or "24"
+  const scheduleName = parameters.get("name");          // schedules only
+  const limitMinutes = Number(parameters.get("minutes")); // daily limits only: the day's budget
+  const accent = parameters.get("accent");              // every shield: the accent from Settings
+  const message = parameters.get("message");            // every shield, when there is one
+  // Opens limits only. Each must match ShieldQuery
+  // (Packages/BastionCore/Sources/BastionCore/Watching/ShieldQuery.swift).
+  const openState = parameters.get("open");             // ready, gap, used or elsewhere
+  const opensLeft = wholeNumber("left");                // the opens of today not started yet
+  const opensPerDay = wholeNumber("opens");             // opens a day
+  const minutesEach = wholeNumber("minutes");           // gotcha: in this case the minutes each open lasts
+  const nextOpen = wholeNumber("next");                 // while the gap runs: its end, seconds since 1970
+  const gapMinutes = wholeNumber("gap");                // while the gap runs: its length in minutes
+  const linkLimit = parameters.get("limit");            // the button's link: the limit's UUID,
+  const linkToken = parameters.get("token");            // its one-time token,
+  const linkScheme = parameters.get("scheme");          // and this app's scheme
+
+  // A count from the address, or NaN unless it is written as a whole number. Gotcha: not
+  // Number() alone, which reads a missing item (null) and "" as 0.
+  function wholeNumber(name) {
+    const text = parameters.get(name);
+    return text !== null && /^[0-9]{1,10}$/.test(text) ? Number(text) : NaN;
+  }
+
+  const show = (id, text) => { document.getElementById(id).textContent = text; };
+  const twoDigits = number => String(number).padStart(2, "0");
+
+  // Must match ShieldClock in Packages/BastionCore. The app names the clock it writes its
+  // own times with, so the end reads the same here as in the app; the browser's language
+  // may not follow the 12/24-hour choice in System Settings. Only a known value is used;
+  // anything else leaves the browser's default.
+  const hourCycles = { "12": "h12", "24": "h23" };
+  const hourCycle = clockHours === "12" || clockHours === "24" ? hourCycles[clockHours] : undefined;
+  function clock(date) {
+    if (hourCycle === undefined) {
+      return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+    // Two-digit hours on the 24-hour clock ("09:00"), as the app writes them in most regions.
+    const hour = hourCycle === "h23" ? "2-digit" : "numeric";
+    return date.toLocaleTimeString([], { hour, minute: "2-digit", hourCycle });
+  }
+
+  // The form of a word that fits a count. Must match CountText in
+  // Packages/BastionCore/Sources/BastionWording/Common/CountText.swift.
+  const form = (count, one, other) => count === 1 ? one : other;
+
+  function countdownText(seconds) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const rest = seconds % 60;
+    return hours > 0 ? `${hours}:${twoDigits(minutes)}:${twoDigits(rest)}` : `${minutes}:${twoDigits(rest)}`;
+  }
+
+  // The same time in words with units, for screen readers: "37 minutes 42 seconds". The
+  // clock string alone may be read as a time of day. Must match DurationText.spokenText
+  // in Packages/BastionCore/Sources/BastionWording/Common/DurationText.swift.
+  function countdownWords(seconds) {
+    const parts = [[Math.floor(seconds / 3600), "hour", "hours"],
+                   [Math.floor((seconds % 3600) / 60), "minute", "minutes"], [seconds % 60, "second", "seconds"]]
+      .filter(([count]) => count > 0)
+      .map(([count, one, other]) => `${count} ${form(count, one, other)}`);
+    return parts.length > 0 ? parts.join(" ") : "0 seconds";
+  }
+
+  // A block with an end: a focus session, or a schedule's hours.
+  function showTimed(label, detail, footer) {
+    const end = new Date(until * 1000);
+    show("label", label);
+    show("sentence", `${domain} is blocked until ${clock(end)}.`);
+    show("detail", detail);
+    show("footer", footer);
+    const tick = () => {
+      const remaining = Math.max(0, Math.round((end - Date.now()) / 1000));
+      show("countdown", countdownText(remaining));
+      // Gotcha: a label, not aria-live. The timer role is not announced on its own, and a
+      // live region would read the time out every second.
+      document.getElementById("countdown").setAttribute("aria-label", `${countdownWords(remaining)} left`);
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  // The parts of the Open button's link. Must match OpenLink and OpenToken in
+  // Packages/BastionCore/Sources/BastionCore/Watching, and the schemes Support/Bastion-Info.plist
+  // registers.
+  const uuidPattern = /^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$/;
+  const tokenPattern = /^[0-9a-f]{32}$/;
+  const schemes = ["bastion", "bastion-dev"];
+
+  // The link the Open button follows, or null unless each part passes. Gotcha: built here
+  // from the checked parts, so an address made up by hand cannot point the button anywhere
+  // but the Bastion app; the app still checks the token, and the daemon whether an open may
+  // start.
+  function openLink() {
+    if (!schemes.includes(linkScheme) || !uuidPattern.test(linkLimit || "") || !tokenPattern.test(linkToken || "")) {
+      return null;
+    }
+    return `${linkScheme}://open?${new URLSearchParams({ limit: linkLimit, token: linkToken })}`;
+  }
+
+  // Must match PolicyLimits.opensPerDay: more pieces than that are not drawn.
+  const mostOpens = 50;
+  function showSegments(count, used) {
+    const segments = document.getElementById("segments");
+    for (let index = 0; index < count; index += 1) {
+      const piece = document.createElement("span");
+      if (index < used) {
+        piece.classList.add("used");
+      }
+      segments.append(piece);
+    }
+    segments.classList.add("shown");
+  }
+
+  // An opens limit: its sites stay blocked until an open is started, from here or from Limits.
+  function showOpens() {
+    document.getElementById("label").classList.add("quiet");
+    show("label", "Opens");
+    show("footer", "Opens reset at midnight.");
+    if (!["ready", "gap", "used", "elsewhere"].includes(openState)) {
+      // An older app, or the limit was deleted a moment ago: nothing to count.
+      show("sentence", `${domain} has an opens limit.`);
+      show("detail", "Start an open from Bastion’s Limits.");
+      return;
+    }
+    const counted = Number.isInteger(opensPerDay) && opensPerDay >= 1 && opensPerDay <= mostOpens &&
+      Number.isInteger(opensLeft) && opensLeft <= opensPerDay;
+    const timed = Number.isInteger(minutesEach) && minutesEach >= 1;
+    const minutesText = timed ? `${minutesEach} ${form(minutesEach, "minute", "minutes")}` : "";
+    const leftText = counted ? `${opensLeft} of ${opensPerDay} ${form(opensPerDay, "open", "opens")} left today.` : "";
+    if (counted) {
+      showSegments(opensPerDay, opensPerDay - opensLeft);
+    }
+    if (openState === "used") {
+      const usedText = !counted ? "Today’s opens are used."
+        : form(opensPerDay, "Today’s 1 open is used.", `All ${opensPerDay} opens are used.`);
+      show("sentence", `${domain} is blocked until tomorrow.`);
+      show("detail", `${usedText} The site is available again tomorrow.`);
+      return;
+    }
+    if (openState === "elsewhere") {
+      show("sentence", `${domain} is blocked.`);
+      show("detail", [leftText, "An open would not unblock it right now."].filter(Boolean).join(" "));
+      return;
+    }
+    const readySentence = `${domain} is closed between opens.`;
+    const readyDetail = [leftText, timed ? `Each one lasts ${minutesText}.` : "An open runs on the clock."]
+      .filter(Boolean).join(" ");
+    // A gap that is over, or a time that cannot be right, reads as ready: the daemon decides
+    // anyway when the click arrives. Gotcha: setTimeout fires at once for a delay past 2^31 ms.
+    const gapEnd = nextOpen * 1000;
+    const waits = openState === "gap" && Number.isInteger(nextOpen) && gapEnd > Date.now() &&
+      gapEnd - Date.now() < 2 ** 31 - 1;
+    const gapText = Number.isInteger(gapMinutes) && gapMinutes >= 1
+      ? `There ${form(gapMinutes, "is 1 minute", `are ${gapMinutes} minutes`)} between opens.` : "";
+    show("sentence", waits ? `${domain} can open again at ${clock(new Date(gapEnd))}.` : readySentence);
+    show("detail", waits ? [leftText, gapText].filter(Boolean).join(" ") : readyDetail);
+    document.getElementById("open-row").hidden = false;
+    const note = document.getElementById("open-note");
+    note.hidden = false;
+    const link = openLink();
+    if (link === null) {
+      note.textContent = "Open Bastion to start an open.";
+      return;
+    }
+    const button = document.getElementById("open");
+    button.hidden = false;
+    const enable = () => {
+      button.href = link;
+      button.removeAttribute("aria-disabled");
+      button.textContent = timed ? `Open for ${minutesText}` : "Open";
+      note.textContent = "Bastion starts it, and this tab\ngoes back to the page.";
+      show("sentence", readySentence);
+      show("detail", readyDetail);
+    };
+    if (!waits) {
+      enable();
+      return;
+    }
+    button.setAttribute("aria-disabled", "true");
+    button.textContent = `Open at ${clock(new Date(gapEnd))}`;
+    note.textContent = "The button wakes up by itself;\nno need to reload.";
+    setTimeout(enable, Math.max(0, gapEnd - Date.now()));
+  }
+
+  function showPermanent(label, detail) {
+    document.getElementById("label").classList.add("quiet");
+    show("label", label);
+    show("sentence", `${domain} is always blocked.`);
+    show("detail", detail);
+    show("footer", "Blocked by Bastion on this Mac.");
+  }
+
+  // A daily limit. Nothing counts down: the full line stands for a budget that is used.
+  function showLimit(sentence, detail, footer) {
+    document.getElementById("label").classList.add("quiet");
+    document.getElementById("line").classList.add("shown");
+    show("label", "Daily limit");
+    show("sentence", sentence);
+    show("detail", detail);
+    show("footer", footer);
+  }
+
+  // The budget is missing from the address when the limit was deleted a moment ago.
+  function usedUpText() {
+    if (!Number.isInteger(limitMinutes) || limitMinutes < 1) {
+      return "Today’s time is used up.";
+    }
+    return form(limitMinutes, "Today’s 1 minute is used up.", `Today’s ${limitMinutes} minutes are used up.`);
+  }
+
+  // Must match AccentPreset in Packages/BastionCore. Only a known name reaches the
+  // attribute, so the address cannot pick a style of its own.
+  const accents = ["amber", "blue", "green", "rose", "violet"];
+  document.documentElement.dataset.accent = accents.includes(accent) ? accent : "amber";
+
+  // The app already cleans the message and caps it at 120 characters (ShieldMessage); the
+  // cut here is a second fence for an address typed by hand. Counted in characters as a
+  // person sees them, so an emoji is never split.
+  function firstCharacters(text, count) {
+    if (typeof Intl === "object" && typeof Intl.Segmenter === "function") {
+      return Array.from(new Intl.Segmenter().segment(text), part => part.segment).slice(0, count).join("");
+    }
+    return Array.from(text).slice(0, count).join("");
+  }
+  if (message) {
+    show("message", `“${firstCharacters(message, 120)}”`);
+  }
+
+  document.title = `${domain} is blocked`;
+  const hasEnd = Number.isFinite(until) && until > 0;
+  if (reason === "session" && hasEnd) {
+    showTimed("Focus session", "It is on a list this focus session blocks.",
+              "This tab goes back to the site by itself when the session ends.");
+  } else if (reason === "schedule" && hasEnd) {
+    showTimed("Schedule", `It is on a list that “${scheduleName || "a schedule"}” blocks at this time.`,
+              "This tab goes back to the site by itself when the schedule’s hours end.");
+  } else if (reason === "sessionSite" && hasEnd) {
+    showTimed("Focus session", "It is one of the sites this focus session blocks.",
+              "This tab goes back to the site by itself when the session ends.");
+  } else if (reason === "scheduleSite" && hasEnd) {
+    showTimed("Schedule", `It is one of the sites “${scheduleName || "a schedule"}” blocks at this time.`,
+              "This tab goes back to the site by itself when the schedule’s hours end.");
+  } else if (reason === "opens") {
+    showOpens();
+  } else if (reason === "dailyLimit") {
+    showLimit(`${domain} is blocked until tomorrow.`,
+              `${usedUpText()} The site is available again tomorrow.`,
+              "Limits reset at midnight. This tab goes back to the site by itself then.");
+  } else if (reason === "usageUnmeasured") {
+    showLimit(`${domain} is blocked for now.`,
+              "Bastion cannot see how long this site is used at the moment, so sites with a daily limit stay blocked. " +
+              "It opens again when the Bastion app is running and can read your browsers.",
+              "This tab goes back to the site by itself as soon as Bastion can measure again.");
+  } else if (reason === "adultPreset") {
+    showPermanent("Always blocked", "It is covered by the Adult content setting.");
+  } else {
+    showPermanent("Always blocked", "It is on your Always-on list. Lists are managed in Bastion, and removing a site takes time.");
+  }
+</script>
+</body>
+</html>

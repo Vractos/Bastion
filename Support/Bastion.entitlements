@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Needed with the hardened runtime to send Apple Events to the browsers the tab
+	     watcher reads (Dia, Safari and the Chromium family: reading and redirecting the
+	     active tab; ScriptableBrowser.all). The user still has to allow each browser once
+	     in System Settings > Privacy & Security > Automation. -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+</dict>
+</plist>

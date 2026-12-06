@@ -1,0 +1,90 @@
+{
+  "about": "Starter lists for New list, and the sites suggested inside a list of that category. Read by StarterCatalog in BastionCore, which refuses the whole file on any mistake; run swift test in Packages/BastionCore after editing. Every site is added as Includes subdomains. extraDomains are other domains of the same service, shown as one entry and added with it. Keep host rules (news.google.com) where blocking the parent would block too much. The id is what a list's category is saved as: never change an existing one.",
+  "version": 1,
+  "starters": [
+    {
+      "id": "social",
+      "name": "Social",
+      "sites": [
+        { "domain": "facebook.com", "extraDomains": ["fb.com", "messenger.com"] },
+        { "domain": "instagram.com" },
+        { "domain": "x.com", "extraDomains": ["twitter.com"] },
+        { "domain": "tiktok.com" },
+        { "domain": "reddit.com" },
+        { "domain": "snapchat.com" },
+        { "domain": "linkedin.com" },
+        { "domain": "pinterest.com" },
+        { "domain": "threads.com" },
+        { "domain": "bsky.app" },
+        { "domain": "tumblr.com" },
+        { "domain": "discord.com" }
+      ]
+    },
+    {
+      "id": "video",
+      "name": "Video",
+      "sites": [
+        { "domain": "youtube.com", "extraDomains": ["youtu.be"] },
+        { "domain": "netflix.com" },
+        { "domain": "twitch.tv" },
+        { "domain": "primevideo.com" },
+        { "domain": "disneyplus.com" },
+        { "domain": "max.com" },
+        { "domain": "hulu.com" },
+        { "domain": "vimeo.com" },
+        { "domain": "dailymotion.com" },
+        { "domain": "crunchyroll.com" }
+      ]
+    },
+    {
+      "id": "news",
+      "name": "News",
+      "sites": [
+        { "domain": "nytimes.com" },
+        { "domain": "theguardian.com" },
+        { "domain": "bbc.com" },
+        { "domain": "cnn.com" },
+        { "domain": "washingtonpost.com" },
+        { "domain": "reuters.com" },
+        { "domain": "apnews.com" },
+        { "domain": "foxnews.com" },
+        { "domain": "wsj.com" },
+        { "domain": "bloomberg.com" },
+        { "domain": "news.google.com" },
+        { "domain": "news.ycombinator.com" }
+      ]
+    },
+    {
+      "id": "shopping",
+      "name": "Shopping",
+      "sites": [
+        { "domain": "amazon.com" },
+        { "domain": "ebay.com" },
+        { "domain": "etsy.com" },
+        { "domain": "aliexpress.com" },
+        { "domain": "temu.com" },
+        { "domain": "shein.com" },
+        { "domain": "walmart.com" },
+        { "domain": "target.com" },
+        { "domain": "bestbuy.com" },
+        { "domain": "ikea.com" }
+      ]
+    },
+    {
+      "id": "games",
+      "name": "Games",
+      "sites": [
+        { "domain": "steampowered.com", "extraDomains": ["steamcommunity.com"] },
+        { "domain": "epicgames.com" },
+        { "domain": "roblox.com" },
+        { "domain": "chess.com" },
+        { "domain": "lichess.org" },
+        { "domain": "itch.io" },
+        { "domain": "poki.com" },
+        { "domain": "ign.com" },
+        { "domain": "xbox.com" },
+        { "domain": "playstation.com" }
+      ]
+    }
+  ]
+}

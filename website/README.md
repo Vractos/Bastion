@@ -1,0 +1,35 @@
+# Website
+
+Bastion's website: a home page and a privacy page. It is plain HTML, CSS and JavaScript,
+with no build step and no dependencies.
+
+| File | What it is |
+|---|---|
+| `index.html` | The home page. |
+| `privacy.html` | What Bastion sends, what stays on the Mac, and what the website collects. |
+| `styles.css` | Every style. The colours are the app's palette; dark mode follows the system. |
+| `main.js` | The moving parts of the home page: the hero's focus session and the browsers it tries, the arch of browser logos, the waiting-change demo, the Copy button and the closing mark's door lighting up. |
+| `favicon.svg` | The mark, in both appearances. |
+| `icons/` | Logos of the sites and browsers the page names. Sources and licences are in its README. |
+
+## Previewing
+
+Open `index.html` in a browser, or serve the folder:
+
+```sh
+python3 -m http.server --directory website 8000
+```
+
+The Copy button needs `localhost` or HTTPS for clipboard access. On a `file://` page it
+selects the command instead.
+
+## Keeping it true
+
+- The page states facts about the app: the 24-hour cooldown, the browsers Bastion reads, the
+  requirements and what is sent over the network. When one of them changes in the app or
+  the README, change the page too. `main.js` carries a "Must match" comment where it holds
+  a value from the Swift code.
+- Use the neutral sample domains (youtube.com, x.com, reddit.com, example.org), as
+  everywhere else in the repository.
+- With Reduce Motion on, every animation shows its finished state at once. Keep it that way
+  for anything new.

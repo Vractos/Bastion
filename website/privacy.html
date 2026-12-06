@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Bastion</title>
+<meta name="description" content="What Bastion sends, what stays on your Mac, and what this website collects.">
+<meta name="theme-color" content="#FBFAF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="wordmark" href="index.html" aria-label="Bastion home">
+    <svg width="22" height="22" viewBox="0 0 18 18" aria-hidden="true"><path class="mark-arch" d="M2 16V9 A7 7 0 0 1 16 9 V16 H14 V9 A5 5 0 0 0 4 9 V16Z"/><path class="mark-door" d="M6 16V9 A3 3 0 0 1 12 9 V16Z"/></svg>
+    Bastion
+  </a>
+  <a class="nav-cta" href="index.html#install">Install</a>
+</header>
+
+<main class="doc">
+  <h1>Privacy</h1>
+  <p class="lead">Bastion has no account and no server of its own. What you block, and when, stays on your Mac.</p>
+
+  <h2>What stays on your Mac</h2>
+  <p>Your lists, sessions, schedules, limits and waiting changes are kept in <code>/Library/Application Support/Bastion/</code>, in files only the system's root account can read. Bastion does not send them anywhere.</p>
+  <p>To decide what is blocked, Bastion reads the address of the front tab in the browsers it supports. That address never leaves your Mac, and Bastion's log names browsers, never sites.</p>
+
+  <h2>What Bastion sends</h2>
+  <p>Bastion checks for a new version about a minute after it starts, and then once a day. The check is a plain request to GitHub's public API. It sends no account, no identifier and nothing about your lists. GitHub sees your network address, as it does for any web page.</p>
+  <p>To stop the check, switch off <b>Check for updates automatically</b> in Settings &gt; Updates. <b>Check Now</b> still works.</p>
+
+  <h2>Installing and updating</h2>
+  <p>The install command and every update download the release from GitHub. GitHub sees your network address for those downloads too. The <a href="https://github.com/Vractos/Bastion#install">README</a> explains each step the install command takes.</p>
+
+  <h2>This website</h2>
+  <p>This website sets no cookies, runs no analytics and loads nothing from other sites. The service that hosts it may keep the usual request logs.</p>
+
+  <h2>Questions</h2>
+  <p>Bastion is open source, so all of this can be checked in the <a href="https://github.com/Vractos/Bastion">code</a>. To report a security problem, read the <a href="https://github.com/Vractos/Bastion/blob/main/SECURITY.md">security policy</a>.</p>
+</main>
+
+<footer class="footer container">
+  <span>Bastion · MIT licence</span>
+  <nav aria-label="Links">
+    <a href="https://github.com/Vractos/Bastion">GitHub</a>
+    <a href="https://github.com/Vractos/Bastion/releases">Releases</a>
+    <a href="https://github.com/Vractos/Bastion/blob/main/SECURITY.md">Security</a>
+    <a href="privacy.html" aria-current="page">Privacy</a>
+  </nav>
+</footer>
+
+</body>
+</html>

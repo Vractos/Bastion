@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    # Bastion needs Xcode 27.2 or later (macOS 27 SDK, Swift 6). GitHub has no "macos-27" label:
+    # macOS 27 with Xcode 27 is the "xcode-27" image. "macos-latest" is macOS 26 and cannot
+    # build this project.
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      # The image carries several Xcode 27 versions, and its default is older than 27.2.
+      - name: Select Xcode 27.2
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_27.2.app
+          xcodebuild -version
+          swift --version
+
+      - name: Test the package (BastionCore, BastionEngine and BastionWording)
+        working-directory: Packages/BastionCore
+        run: swift test
+
+      # The Adult content list (Bastion/Resources/adult-content.txt) is not committed, and this
+      # workflow does not fetch it. The build does not need it: Bastion/ is a synced folder, so
+      # a missing file is simply not bundled, and the app then reports the preset as unavailable.
+      #
+      # Gotcha: the project uses the Xcode 27 project format (project.xcproj). The Bastion and
+      # BastionDaemon schemes are created automatically and have no file in the repository, and
+      # ticking "Shared" in Xcode does not write one. A fresh clone gets the two schemes because
+      # project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings turns on "Autocreate
+      # schemes". If this step fails with "does not contain a scheme named Bastion", clear
+      # "Autocreate schemes" in Product > Scheme > Manage Schemes, check that two .xcscheme
+      # files appear in Bastion.xcodeproj, and commit them.
+      - name: Build the app (Debug, unsigned)
+        run: >
+          xcodebuild build
+          -project Bastion.xcodeproj
+          -scheme Bastion
+          -configuration Debug
+          -derivedDataPath build/DerivedData
+          CODE_SIGNING_ALLOWED=NO
+
+      - name: Build the daemon (Debug, unsigned)
+        run: >
+          xcodebuild build
+          -project Bastion.xcodeproj
+          -scheme BastionDaemon
+          -configuration Debug
+          -derivedDataPath build/DerivedData
+          CODE_SIGNING_ALLOWED=NO
+
+      - name: Check the invariants in AGENTS.md
+        run: scripts/check-invariants.sh
+
+      # Advisory. .swift-format sets the indentation (4 spaces) and the line length (120).
+      # Its pretty printer lays out some constructs differently from the house style on
+      # purpose (aligned multi-line guard conditions, modifiers indented under a closing
+      # parenthesis, `let x = switch`), so strict lint reports those and this step may fail.
+      # A failure here does not fail the workflow; read the log for real drift in new code.
+      - name: Lint formatting (advisory)
+        continue-on-error: true
+        run: >
+          swift format lint --strict --recursive
+          Bastion
+          BastionDaemon
+          Packages/BastionCore/Sources
+          Packages/BastionCore/Tests
+          Packages/BastionCore/Package.swift

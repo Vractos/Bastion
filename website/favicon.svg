@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18">
+  <style>
+    .arch { fill: #1B1A18; }
+    .door { fill: #E6AC50; }
+    @media (prefers-color-scheme: dark) {
+      .arch { fill: #F2EFEA; }
+      .door { fill: #E8B15C; }
+    }
+  </style>
+  <path class="arch" d="M2 16V9 A7 7 0 0 1 16 9 V16 H14 V9 A5 5 0 0 0 4 9 V16Z"/>
+  <path class="door" d="M6 16V9 A3 3 0 0 1 12 9 V16Z"/>
+</svg>

@@ -1,0 +1,12 @@
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+.build/
+.swiftpm/
+# macOS
+.DS_Store
+# Local only
+Bastion/Resources/adult-content.txt
+CLAUDE.local.md

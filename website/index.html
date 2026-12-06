@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bastion: close the door, do the work</title>
+<meta name="description" content="A website blocker for macOS 27. Focus sessions, an Always-on list, schedules and daily limits, in any browser. Blocking more is instant; blocking less waits a day. Free and open source.">
+<meta name="theme-color" content="#FBFAF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Bastion: close the door, do the work">
+<meta property="og:description" content="A website blocker for macOS 27 that holds, even when you'd rather it didn't. Free and open source.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script src="main.js" defer></script>
+</head>
+<body>
+
+<header class="nav">
+  <a class="wordmark" href="#top" aria-label="Bastion, back to the top">
+    <svg width="22" height="22" viewBox="0 0 18 18" aria-hidden="true"><path class="mark-arch" d="M2 16V9 A7 7 0 0 1 16 9 V16 H14 V9 A5 5 0 0 0 4 9 V16Z"/><path class="mark-door" d="M6 16V9 A3 3 0 0 1 12 9 V16Z"/></svg>
+    Bastion
+  </a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#features">Features</a>
+    <a href="#how-it-holds">How it holds</a>
+    <a href="#open-source">Open source</a>
+  </nav>
+  <a class="nav-cta" href="#install">Install</a>
+</header>
+
+<main>
+  <section class="hero" id="top">
+    <h1>Close the door.<br><span>Do the work.</span></h1>
+    <p class="lead">Bastion keeps the sites that pull you away out of reach, in any browser, not just Safari. And it holds, even when you'd rather it didn't.</p>
+    <div class="hero-actions">
+      <div class="buttons">
+        <a class="button" href="#install">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Get Bastion
+        </a>
+        <a class="button soft" href="https://github.com/Vractos/Bastion">Read the source</a>
+      </div>
+      <p class="fine">Free and open source · macOS 27 on Apple silicon</p>
+    </div>
+  </section>
+
+  <!-- The hero picture: a desk with a menu bar and Bastion's window. main.js starts a focus
+       session in it, then tries three browsers with ⌘-Tab and comes back. -->
+  <div class="shot">
+    <div class="desk-frame" role="img" aria-label="Bastion starts a 50-minute locked focus session and the gate icon in the menu bar closes. Switching to Chrome, Arc and Dia shows Bastion's blocked page for youtube.com, x.com and reddit.com. Then Bastion's window comes back, with the session still running.">
+      <div class="desk" data-desk aria-hidden="true">
+        <div class="menubar">
+          <div class="menus"><b>Bastion</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></div>
+          <div class="status">
+            <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0Zm-4.3-4.3 1.2 1.2a4.4 4.4 0 0 1 6.2 0l1.2-1.2a6.1 6.1 0 0 0-8.6 0ZM1.3 4.8l1.2 1.2a7.8 7.8 0 0 1 11 0l1.2-1.2a9.5 9.5 0 0 0-13.4 0Z" fill="currentColor"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12"><rect x="0.5" y="0.5" width="20" height="11" rx="3" fill="none" stroke="currentColor" opacity="0.5"/><rect x="2" y="2" width="14" height="8" rx="1.6" fill="currentColor"/><rect x="21.5" y="4" width="1.5" height="4" rx="0.75" fill="currentColor" opacity="0.5"/></svg>
+            <span class="glyph-btn" data-glyph>
+              <svg width="18" height="18" viewBox="0 0 18 18">
+                <defs><clipPath id="door-clip"><path d="M6 16V9 A3 3 0 0 1 12 9 V16Z"/></clipPath></defs>
+                <path d="M2 16V9 A7 7 0 0 1 16 9 V16 H14 V9 A5 5 0 0 0 4 9 V16Z" fill="currentColor"/>
+                <g clip-path="url(#door-clip)"><path class="door" d="M6 16V9 A3 3 0 0 1 12 9 V16Z" fill="currentColor"/></g>
+              </svg>
+            </span>
+            <span class="num" data-clock></span>
+          </div>
+        </div>
+
+        <div class="win">
+          <aside class="sidebar">
+            <div class="lights"><i></i><i></i><i></i></div>
+            <div class="navlist">
+              <div class="nav-item" data-selected>
+                <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.25 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Now<span class="trail" data-count-short>50:00</span>
+              </div>
+              <div class="nav-item">
+                <svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 4h7.5M6 8h7.5M6 12h7.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="2.75" cy="4" r="1" fill="currentColor"/><circle cx="2.75" cy="8" r="1" fill="currentColor"/><circle cx="2.75" cy="12" r="1" fill="currentColor"/></svg>
+                Block lists
+              </div>
+              <div class="nav-item">
+                <svg width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 6.75h12M5.25 1.5v2.75M10.75 1.5v2.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Schedules
+              </div>
+              <div class="nav-item">
+                <svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2h8M4 14h8M5 2v2.1c0 1 .5 1.9 1.3 2.5L8 8l1.7-1.4c.8-.6 1.3-1.5 1.3-2.5V2M5 14v-2.1c0-1 .5-1.9 1.3-2.5L8 8l1.7 1.4c.8.6 1.3 1.5 1.3 2.5V14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Limits
+              </div>
+              <div class="nav-item">
+                <svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 4.5h6.5M13 4.5h1M2 11.5h1M7.5 11.5H14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10.75" cy="4.5" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="5.25" cy="11.5" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                Settings<span class="badge">2</span>
+              </div>
+            </div>
+            <div class="side-foot">
+              <svg width="18" height="18" viewBox="0 0 48 48"><path d="M9 42V24a15 15 0 0 1 30 0V42" fill="none" stroke="currentColor" stroke-width="6"/><path d="M18 42V24a6 6 0 0 1 12 0V42Z" fill="currentColor"/></svg>
+              <div><div class="t1">Bastion</div><div class="t2">Protection is on</div></div>
+            </div>
+          </aside>
+
+          <div class="content">
+            <div class="titlebar"><span class="t">Now</span><span class="d" data-date></span></div>
+            <div class="bodies">
+              <div class="body idle" data-body="idle">
+                <div class="col">
+                  <div><div class="caps" style="color: var(--accent-text)">Focus session</div><div class="duration num">50:00</div></div>
+                  <div class="chips"><span class="chip">25 min</span><span class="chip" data-on>50 min</span><span class="chip">1 h 30</span><span class="chip">Custom…</span></div>
+                  <div>
+                    <div class="label">Block during this session</div>
+                    <div class="chips"><span class="chip list" data-on>Social <span class="n">6</span></span><span class="chip list" data-on>Video <span class="n">3</span></span><span class="chip list">News <span class="n">8</span></span><span class="chip list">Shopping <span class="n">5</span></span></div>
+                    <div class="hint-s">2 lists, 9 sites, on top of what is always blocked.</div>
+                  </div>
+                  <div>
+                    <div class="label">Strictness</div>
+                    <div style="display: flex; align-items: center; gap: 14px;"><div class="seg"><span>Normal</span><span data-on>Locked</span></div><span class="hint-s" style="margin: 0">Can't be ended early.</span></div>
+                  </div>
+                  <div class="start-row">
+                    <span class="start-btn" data-start>
+                      <svg width="14" height="14" viewBox="0 0 14 14"><rect x="2.5" y="6" width="9" height="6.25" rx="1.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                      Start locked session
+                    </span>
+                    <span class="ends">Ends at <span data-ends-preview></span></span>
+                  </div>
+                </div>
+                <div class="side-col">
+                  <div><div class="h">Always blocked</div><div class="v">12 sites + Adult content</div><div class="s">On all the time, with or without a session.</div></div>
+                  <div>
+                    <div class="h">Today's limits</div>
+                    <div class="limit"><div class="row"><span>youtube.com</span><span>12 of 30 min</span></div><div class="track"><i style="width: 40%"></i></div></div>
+                    <div class="limit"><div class="row"><span>x.com</span><span>3 of 15 min</span></div><div class="track"><i style="width: 20%"></i></div></div>
+                    <div class="limit"><div class="row"><span>reddit.com</span><span>Blocked until tomorrow</span></div><div class="track"><i style="width: 100%"></i></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="body running" data-body="running" data-hidden>
+                <div class="col">
+                  <div class="locked">
+                    <svg width="14" height="14" viewBox="0 0 14 14"><rect x="2.5" y="6" width="9" height="6.25" rx="1.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    <span class="caps">Locked session</span>
+                  </div>
+                  <div>
+                    <div class="countdown" data-count>50:00</div>
+                    <div class="progress"><i data-progress></i></div>
+                    <div class="times"><span class="a">Ends at <span data-ends></span></span><span class="b">Started <span data-started></span> · 50 min</span></div>
+                  </div>
+                  <div>
+                    <div class="reassure">This session ends on its own at <span data-ends></span>. It can't be ended early.</div>
+                    <div class="reassure">You can close this window. Blocking continues.</div>
+                  </div>
+                </div>
+                <div class="side-col" style="gap: 20px">
+                  <div><div class="h">Blocking now</div><div class="v">21 sites + Adult content</div></div>
+                  <div>
+                    <div class="listrow"><div class="row"><span>Social</span><span>6 sites</span></div><div class="s">x.com, reddit.com and 4 more</div></div>
+                    <div class="listrow"><div class="row"><span>Video</span><span>3 sites</span></div><div class="s">youtube.com and 2 more</div></div>
+                    <div class="listrow"><div class="row"><span>Always on</span><span>12 sites</span></div><div class="s">Includes the Adult content preset</div></div>
+                    <div class="listrow"><div class="row"><span>Work hours</span><span>Schedule</span></div><div class="s">Also blocks Social, Video until 12:30</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bwin" data-browser="Chrome" data-app="chrome" data-hidden style="left: 130px; top: 84px">
+          <div class="bar">
+            <div class="lights"><i></i><i></i><i></i></div>
+            <div class="address">youtube.com</div>
+            <img class="who" src="icons/chrome.svg" alt="">
+          </div>
+          <div class="page">
+            <div class="loadbar"></div>
+            <div class="shield" data-shield>
+              <div class="brand"><svg width="18" height="18" viewBox="0 0 48 48"><path d="M9 42V24a15 15 0 0 1 30 0V42" fill="none" stroke="currentColor" stroke-width="6"/><path d="M18 42V24a6 6 0 0 1 12 0V42Z" fill="currentColor"/></svg>Bastion</div>
+              <div>
+                <div class="kind">Focus session</div>
+                <div class="headline">youtube.com is blocked until <span data-ends></span>.</div>
+                <div class="count num" data-count>50:00</div>
+              </div>
+              <div class="foot">This tab goes back to the site when the session ends.</div>
+            </div>
+          </div>
+        </div>
+        <div class="bwin" data-browser="Arc" data-app="arc" data-hidden style="left: 220px; top: 134px">
+          <div class="bar">
+            <div class="lights"><i></i><i></i><i></i></div>
+            <div class="address">x.com</div>
+            <img class="who" src="icons/arc.svg" alt="">
+          </div>
+          <div class="page">
+            <div class="loadbar"></div>
+            <div class="shield" data-shield>
+              <div class="brand"><svg width="18" height="18" viewBox="0 0 48 48"><path d="M9 42V24a15 15 0 0 1 30 0V42" fill="none" stroke="currentColor" stroke-width="6"/><path d="M18 42V24a6 6 0 0 1 12 0V42Z" fill="currentColor"/></svg>Bastion</div>
+              <div>
+                <div class="kind">Focus session</div>
+                <div class="headline">x.com is blocked until <span data-ends></span>.</div>
+                <div class="count num" data-count>50:00</div>
+              </div>
+              <div class="foot">This tab goes back to the site when the session ends.</div>
+            </div>
+          </div>
+        </div>
+        <div class="bwin" data-browser="Dia" data-app="dia" data-hidden style="left: 310px; top: 184px">
+          <div class="bar">
+            <div class="lights"><i></i><i></i><i></i></div>
+            <div class="address">reddit.com</div>
+            <img class="who" src="icons/dia.png" alt="">
+          </div>
+          <div class="page">
+            <div class="loadbar"></div>
+            <div class="shield" data-shield>
+              <div class="brand"><svg width="18" height="18" viewBox="0 0 48 48"><path d="M9 42V24a15 15 0 0 1 30 0V42" fill="none" stroke="currentColor" stroke-width="6"/><path d="M18 42V24a6 6 0 0 1 12 0V42Z" fill="currentColor"/></svg>Bastion</div>
+              <div>
+                <div class="kind">Focus session</div>
+                <div class="headline">reddit.com is blocked until <span data-ends></span>.</div>
+                <div class="count num" data-count>50:00</div>
+              </div>
+              <div class="foot">This tab goes back to the site when the session ends.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- The ⌘-Tab switcher. main.js keeps the most recent app first, as macOS does. -->
+        <div class="switcher" data-switcher>
+          <div class="slot" data-app="bastion"><span class="app-icon"><svg width="46" height="46" viewBox="0 0 18 18"><path d="M2 16V9 A7 7 0 0 1 16 9 V16 H14 V9 A5 5 0 0 0 4 9 V16Z" fill="#F2EFEA"/><path d="M6 16V9 A3 3 0 0 1 12 9 V16Z" fill="#E8B15C"/></svg></span><span class="t">Bastion</span></div>
+          <div class="slot" data-app="chrome"><span class="app-icon"><img src="icons/chrome.svg" alt=""></span><span class="t">Chrome</span></div>
+          <div class="slot" data-app="arc"><span class="app-icon"><img src="icons/arc.svg" alt=""></span><span class="t">Arc</span></div>
+          <div class="slot" data-app="dia"><span class="app-icon"><img class="full" src="icons/dia.png" alt=""></span><span class="t">Dia</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="features container" id="features">
+    <div class="section-head">
+      <h2>Less noise.<br>More of your day.</h2>
+      <p>Start a focus session when you need one. Keep some sites closed for good. Let schedules and daily limits handle the rest, quietly, in the background.</p>
+    </div>
+
+    <div class="bento">
+      <div class="bento-row one">
+        <article class="card large">
+          <div class="card-copy">
+            <span class="eyebrow">Focus sessions</span>
+            <h3>Pick a length. Press start.</h3>
+            <p>The countdown does the rest. Lock a session and not even you can end it early.</p>
+          </div>
+          <div class="focus-foot" aria-hidden="true">
+            <div class="big-length"><b>50</b><span>minutes</span></div>
+            <div class="focus-controls">
+              <div class="lengths"><span>25 min</span><span data-on>50 min</span><span>1 h 30</span><span>Custom</span></div>
+              <span class="pill-accent">
+                <svg width="14" height="14" viewBox="0 0 14 14"><rect x="2.5" y="6" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+                Start locked session
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <article class="card large">
+          <div class="card-copy">
+            <span class="eyebrow">Always-on</span>
+            <h3>Some doors stay shut.</h3>
+            <p>Keep them closed around the clock, session or not.</p>
+          </div>
+          <ul class="site-list" aria-label="An Always-on list">
+            <li><span class="fav logo"><img src="icons/youtube.svg" width="20" height="14" alt=""></span><span class="name">youtube.com</span><svg class="lock" width="14" height="14" viewBox="0 0 14 14" aria-label="Locked"><rect x="2.5" y="6" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></li>
+            <li><span class="fav logo"><picture><source srcset="icons/x-dark.svg" media="(prefers-color-scheme: dark)"><img src="icons/x.svg" width="15" height="15" alt=""></picture></span><span class="name">x.com</span><svg class="lock" width="14" height="14" viewBox="0 0 14 14" aria-label="Locked"><rect x="2.5" y="6" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></li>
+            <li><span class="fav logo"><img src="icons/reddit.svg" width="20" height="20" alt=""></span><span class="name">reddit.com</span><svg class="lock" width="14" height="14" viewBox="0 0 14 14" aria-label="Locked"><rect x="2.5" y="6" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></li>
+            <li><span class="fav"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.2 10 2.7v3c0 2.4-1.7 4.3-4 5.1-2.3-.8-4-2.7-4-5.1v-3Z" fill="currentColor"/></svg></span><span class="name">Adult content</span><span class="toggle" role="img" aria-label="On"><i></i></span></li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="bento-row two">
+        <article class="card">
+          <div class="card-copy">
+            <span class="eyebrow">Schedules</span>
+            <h3>Mornings, handled.</h3>
+            <p>Set the hours once. Bastion keeps them.</p>
+          </div>
+          <div class="schedule" aria-hidden="true">
+            <div class="days"><span data-on>M</span><span data-on>T</span><span data-on>W</span><span data-on>T</span><span data-on>F</span><span>S</span><span>S</span></div>
+            <div class="when"><b>Work hours</b><span>09:00 – 12:30</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-copy">
+            <span class="eyebrow">Daily limits</span>
+            <h3>A little, not all afternoon.</h3>
+            <p>Give a site thirty minutes a day. When they're gone, it closes until tomorrow.</p>
+          </div>
+          <div class="budget" aria-hidden="true">
+            <div class="left"><b>8</b><span>min left today</span></div>
+            <div class="bar"><i></i></div>
+          </div>
+        </article>
+
+        <article class="card browser">
+          <div class="card-copy">
+            <span class="eyebrow">Any browser</span>
+            <h3>No side door.</h3>
+            <p>Chrome, Arc, Dia or whatever you use. A blocked site stays blocked.</p>
+          </div>
+          <!-- The browsers travel along an arch around Bastion's gate. The first two and the
+               last one start below the card's edge. -->
+          <div class="arch" data-arch>
+            <svg class="arch-path" width="400" height="240" viewBox="0 160 400 240" aria-hidden="true">
+              <path class="arch-line" d="M52 400V348a148 148 0 0 1 296 0V400"/>
+              <g transform="translate(141.5 296) scale(6.5)"><path class="mark-arch" d="M2 16V9 A7 7 0 0 1 16 9 V16 H14 V9 A5 5 0 0 0 4 9 V16Z"/><path class="mark-door" d="M6 16V9 A3 3 0 0 1 12 9 V16Z"/></g>
+            </svg>
+            <ul class="arch-tiles" aria-label="Browsers Bastion reads">
+            <li><img src="icons/vivaldi.svg" alt="Vivaldi"></li>
+            <li><img src="icons/chromium.svg" alt="Chromium"></li>
+            <li><img src="icons/chrome.svg" alt="Chrome"></li>
+            <li><img src="icons/arc.svg" alt="Arc"></li>
+            <li><img src="icons/dia.png" alt="Dia" class="full"></li>
+            <li><img src="icons/safari.svg" alt="Safari"></li>
+            <li><img src="icons/brave.svg" alt="Brave"></li>
+            <li><img src="icons/edge.svg" alt="Microsoft Edge"></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <section class="ink" id="how-it-holds" aria-labelledby="how-title">
+        <div class="copy">
+          <span class="eyebrow">How it holds</span>
+          <h2 id="how-title">Closing is instant.<br><span>Opening takes time.</span></h2>
+          <p>Block a site and it closes right away. Unblock one and the change waits a day, long enough for the urge to pass. Quitting the app doesn't end it. Try it.</p>
+        </div>
+        <div class="ledger" data-ledger>
+          <div class="site-row">
+            <div class="fav" aria-hidden="true">X</div>
+            <div class="site-meta"><span class="site">x.com</span><span class="state" data-state>Open</span></div>
+            <button class="btn" type="button" data-action>Block x.com</button>
+          </div>
+          <ol class="log" data-log aria-live="polite"><li class="log-empty">Nothing yet. Block x.com to start.</li></ol>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="principles container" id="open-source" aria-label="Principles">
+    <div>
+      <h3>Your lists stay yours.</h3>
+      <p>No account, no server. What you block, and when, never leaves your Mac.</p>
+    </div>
+    <div>
+      <h3>Open to inspection.</h3>
+      <p>Every line is on <a href="https://github.com/Vractos/Bastion">GitHub</a> under the MIT licence. Read it, build it, check our work.</p>
+    </div>
+    <div>
+      <h3>A kind note, not a scolding.</h3>
+      <p>A blocked page shows a calm reminder, in your own words if you like. Never a way around.</p>
+    </div>
+  </section>
+
+  <section class="install" id="install" aria-labelledby="install-title">
+    <!-- The mark with its door lit like a rune. main.js lights it once, when it comes into
+         view: a line of light traces the door from the sill, then the glow blooms and
+         settles. Without JavaScript, or with Reduce Motion, it is shown lit at once. -->
+    <svg class="rune" data-rune width="56" height="56" viewBox="0 0 18 18" overflow="visible" aria-hidden="true">
+      <defs>
+        <filter id="rune-blur" x="-150%" y="-150%" width="400%" height="400%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="wide"/>
+          <feGaussianBlur in="SourceGraphic" stdDeviation="0.7" result="near"/>
+          <feMerge><feMergeNode in="wide"/><feMergeNode in="near"/></feMerge>
+        </filter>
+        <radialGradient id="rune-core" cx="9" cy="15.5" r="7" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#FFF4DC"/>
+          <stop offset="1" stop-color="#FFF4DC" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <path class="rune-glow" d="M6 16V9 A3 3 0 0 1 12 9 V16Z" filter="url(#rune-blur)"/>
+      <path class="mark-arch" d="M2 16V9 A7 7 0 0 1 16 9 V16 H14 V9 A5 5 0 0 0 4 9 V16Z"/>
+      <path class="mark-door" d="M6 16V9 A3 3 0 0 1 12 9 V16Z"/>
+      <path class="rune-core" d="M6 16V9 A3 3 0 0 1 12 9 V16Z" fill="url(#rune-core)"/>
+      <path class="rune-line" pathLength="1" d="M6.75 16V9 A2.25 2.25 0 0 1 9 6.75"/>
+      <path class="rune-line" pathLength="1" d="M11.25 16V9 A2.25 2.25 0 0 0 9 6.75"/>
+    </svg>
+    <h2 id="install-title">Get back to<br>what matters.</h2>
+    <div class="command">
+      <code><span class="prompt" aria-hidden="true">$ </span><span data-command>curl -fsSL https://raw.githubusercontent.com/Vractos/Bastion/main/scripts/get-bastion.sh | bash</span></code>
+      <button class="copy-btn" type="button" data-copy>Copy</button>
+    </div>
+    <p class="install-note">Paste it into Terminal. You need macOS 27 on Apple silicon and an administrator account: macOS asks for your password once. <a href="https://github.com/Vractos/Bastion#install">What the command does</a></p>
+    <p class="soon">
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="3.25" y="1" width="7.5" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 10.75h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Bastion for iOS
+      <span class="soon-badge">Coming soon</span>
+    </p>
+  </section>
+</main>
+
+<footer class="footer container">
+  <span>Bastion · MIT licence</span>
+  <nav aria-label="Links">
+    <a href="https://github.com/Vractos/Bastion">GitHub</a>
+    <a href="https://github.com/Vractos/Bastion/releases">Releases</a>
+    <a href="https://github.com/Vractos/Bastion/blob/main/SECURITY.md">Security</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
+</footer>
+
+</body>
+</html>
