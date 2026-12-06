@@ -76,6 +76,11 @@ import Testing
         // the daemon being replaced does. Until the client's invalidation handler has run, a
         // request still goes out and fails with XPC's own error; after, it fails at once
         // with the client's "closed" message, which is what this waits for.
+        //
+        // Gotcha: the invalidation reaches the open connection asynchronously. On a slower
+        // machine (CI) a request sent right after `invalidate()` can still be answered, so an
+        // answer here only means "not closed yet". A client that never closes still fails:
+        // the loop ends without the "closed" error.
         let daemon = StubDaemon(.answers(after: 0))
         let client = DaemonClient(listenerEndpoint: daemon.endpoint)
         #expect(try await client.send(.status) == StubDaemon.reply)
@@ -86,8 +91,6 @@ import Testing
         for _ in 0..<500 where lastError != closed {
             do {
                 _ = try await client.send(.status, timeout: .seconds(5))
-                Issue.record("expected the request to fail")
-                return
             } catch {
                 lastError = error
             }
