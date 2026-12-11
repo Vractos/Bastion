@@ -60,6 +60,14 @@
                 try write(alone.png(of: prepared(editor, for: scene)), to: directory.appending(path: name))
                 return
             }
+            if scene == .presetEditor {
+                let editor = PresetEditor(
+                    editing: PresetEditing(preset: PreviewSampleData.workPreset, isNew: false),
+                    lists: PreviewSampleData.lists
+                )
+                try write(alone.png(of: prepared(editor, for: scene)), to: directory.appending(path: name))
+                return
+            }
             if let sheet = newListSheet(for: scene) {
                 try write(alone.png(of: prepared(sheet, for: scene)), to: directory.appending(path: name))
                 return
@@ -198,7 +206,10 @@
                 ),
                 tabWatcher: tabWatcher,
                 notifier: SilentNotifier(),
-                lastSessionListStore: FixedLastSessionListStore(listIDs: scene.chosenListIDs, rules: scene.chosenRules)
+                lastSessionListStore: FixedLastSessionListStore(listIDs: scene.chosenListIDs, rules: scene.chosenRules),
+                presets: scene.presets,
+                focusSync: FocusSync(previewEnabled: scene.presets.presets.isEmpty == false, shortcutStatus: .found),
+                integration: LocalIntegration(previewEnabled: false)
             )
             return view
                 // The main window and the menu bar panel apply it themselves; a screen or a

@@ -56,6 +56,15 @@ Sources/BastionCore/       linked by the app and the daemon
                              Limits row and the shield all ask); app only:
                              LimitUsageDecider, LimitMinutesStep, OpensOverlap (opens limits
                              that share a site, which the app warns about)
+  Presets/                   app only: SessionPreset, SessionPresetBook (the saved presets and
+                             the rules for saving one), SessionPresetProblem, PresetSessionMark
+  Focus/                     app only: FocusSyncDecider (when Bastion turns a preset's macOS
+                             Focus on and off), FocusAction, FocusSyncState, FocusFilterDecision
+  Integrations/              app only: IntegrationStatus (what the Raycast extension reads)
+                             and IntegrationLink (its start link)
+  Passes/                    EmergencyPassTarget, EmergencyPassStatus and
+                             EmergencyPassAvailability (the one rule for whether a pass can
+                             be used, which the daemon and the app's sheet both ask)
   Watching/                  app only, but for UsageMeasurement (which a usage report
                              carries): the pure parts of the tab watcher (where a tab goes,
                              each browser's status and pauses), of usage measurement, and of
@@ -81,7 +90,7 @@ Sources/BastionCore/       linked by the app and the daemon
 Sources/BastionEngine/     linked by the daemon only
   Time/                      ClockReading, TrustedClock, TrustedInstant, SystemClockSource
   State/                     BlockingState, BlockConfiguration, FocusSession, PendingChange,
-                             DailyUsage, OpenTimer, ChangeEffect, StateEvent
+                             DailyUsage, OpenTimer, PassLift, ChangeEffect, StateEvent
   Hosts/                     HostsSection, HostsFileEnforcer
   Store/                     StateFile, StateStore
   Service/                   BlockingCoordinator, the XPC listener and service, AppSupervisor,
@@ -98,6 +107,8 @@ Sources/BastionWording/    linked by the app only
                              list names in sentences
   Schedule/                  ScheduleText
   Limits/                    LimitText
+  Passes/                    PassText
+  Presets/                   PresetText
   Service/                   Change summaries, TakesEffectText, PendingText, CooldownText,
                              PolicyError messages
   Notifications/             NotificationText

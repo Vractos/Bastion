@@ -41,6 +41,10 @@ extension Change {
             Change.summary(ofUpdateTo: definition, replacing: limits.first { $0.id == limitID }?.definition)
         case .deleteLimit(let limitID):
             "Delete \(Change.name(ofLimit: limits.first { $0.id == limitID }?.definition))"
+        case .setEmergencyPasses(let perWeek):
+            perWeek == 0
+                ? "Turn emergency passes off"
+                : "Allow \(CountText.text(perWeek, one: "emergency pass", other: "emergency passes")) a week"
         }
     }
 

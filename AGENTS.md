@@ -46,7 +46,9 @@ Ask the maintainers before you change one of these.
 - Every state change goes through `BlockingState`'s public calls, which take the current
   `ClockReading`, are transactions and return `StateEvent`s. Blocking more is instant;
   blocking less is classified in `BlockConfiguration.effect(of:)` and queued. Never add a
-  second path.
+  second path. Two calls block less at once without being a `Change`, and each spends only
+  an allowance whose raise waited the cooldown: `startOpen` (a limit's own opens) and
+  `useEmergencyPass` (the passes a week). A third needs the maintainers' approval.
 - A new `Change` case needs three decisions, all compiler-enforced by exhaustive switches:
   its effect (`BlockConfiguration.effect(of:)`), how it applies (`apply`), and its target
   (`Change.target` in `BastionCore`, which keeps contradictory changes out of the queue and

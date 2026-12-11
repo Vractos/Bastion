@@ -11,6 +11,8 @@ public struct BlockConfiguration: Sendable, Equatable {
     public internal(set) var schedules: [Schedule] = []
     public internal(set) var limits: [DailyLimit] = []
     public internal(set) var cooldowns = Cooldowns()
+    /// Emergency passes a week; 0 (off) unless the person raised it, which waited the cooldown.
+    public internal(set) var emergencyPassesPerWeek = 0
 
     init() {}
 
@@ -51,6 +53,7 @@ extension BlockConfiguration: Codable {
         case schedules
         case limits
         case cooldowns
+        case emergencyPassesPerWeek
     }
 
     /// Gotcha: written by hand because the synthesised decoder fails on any missing key. A
@@ -64,5 +67,7 @@ extension BlockConfiguration: Codable {
         schedules = try container.decodeIfPresent([Schedule].self, forKey: .schedules) ?? []
         limits = try container.decodeIfPresent([DailyLimit].self, forKey: .limits) ?? []
         cooldowns = try container.decodeIfPresent(Cooldowns.self, forKey: .cooldowns) ?? Cooldowns()
+        // A file from before passes: off, so an update never hands one out.
+        emergencyPassesPerWeek = try container.decodeIfPresent(Int.self, forKey: .emergencyPassesPerWeek) ?? 0
     }
 }

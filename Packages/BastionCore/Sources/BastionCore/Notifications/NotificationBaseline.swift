@@ -56,6 +56,10 @@ public struct NotificationBaseline: Codable, Equatable, Sendable {
     /// were before the change. The banner for a change that deletes or renames a list needs
     /// the name the next snapshot no longer has.
     public let names: [UUID: String]
+    /// The emergency passes left, and when the next one comes back, rounded. Optional so that
+    /// a baseline saved before passes still decodes; `nil` announces nothing.
+    public let passesLeft: Int?
+    public let passBackTime: Date?
 
     /// - Parameter now: the time `snapshot` is looked at, for whether an open is about to end.
     public init(_ snapshot: StatusSnapshot, now: Date) {
@@ -84,6 +88,8 @@ public struct NotificationBaseline: Codable, Equatable, Sendable {
             )
         }
         names = NotificationBaseline.names(referredToBy: snapshot.pendingChanges.map(\.change), in: snapshot)
+        passesLeft = snapshot.emergencyPasses.left
+        passBackTime = snapshot.emergencyPasses.nextBackTime.map(NotificationBaseline.rounded)
     }
 
     private static func rounded(_ date: Date) -> Date {
@@ -108,7 +114,8 @@ public struct NotificationBaseline: Codable, Equatable, Sendable {
     /// change cannot be added without saying what its banner may have to name.
     private static func referredIDs(of change: Change) -> [UUID] {
         switch change {
-        case .addList, .addListWithRules, .setAdultPreset, .setEndEarlyWait, .setLooseningCooldown:
+        case .addList, .addListWithRules, .setAdultPreset, .setEndEarlyWait, .setLooseningCooldown,
+             .setEmergencyPasses:
             []
         case .renameList(let listID, _), .deleteList(let listID):
             [listID]

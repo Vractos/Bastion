@@ -25,6 +25,10 @@
         case nowIdlePickerNoLists = "now-idle-picker-no-lists"
         /// Today's limits with the opens limits: idle, running, used up, and a time limit.
         case nowIdleOpensLimit = "now-idle-opens-limit"
+        /// Three presets saved and Work chosen: the preset menu on the "Focus session" line.
+        case nowIdlePresets = "now-idle-presets"
+        /// The preset editor open on Work.
+        case presetEditor = "preset-editor"
         case nowLocked = "now-locked"
         /// The Locked session with the blue accent, to see the accent
         /// follow the choice in labels, the progress line, chips and the sidebar.
@@ -124,6 +128,8 @@
         case menuBarIdle = "menu-bar-idle"
         /// The quick start reusing Social and youtube.com from the last session.
         case menuBarIdleWithSites = "menu-bar-idle-with-sites"
+        /// Three presets saved: they take the place of the three lengths.
+        case menuBarPresets = "menu-bar-presets"
         case menuBarRunning = "menu-bar-running"
         /// The running panel with the blue accent.
         case menuBarRunningBlue = "menu-bar-running-blue"
@@ -167,7 +173,8 @@
             switch self {
             case .nowIdle, .nowIdleNothingChosen, .nowIdleLongLimitNames, .nowIdleManyLists, .nowIdleExtraSites,
                  .nowIdlePickerTyping, .nowIdlePickerAlreadyIn, .nowIdlePickerWrapping, .nowIdlePickerNoLists,
-                 .nowIdleOpensLimit, .nowLocked, .nowLockedBlue, .nowNormal, .nowNormalExtraSites, .nowEnding:
+                 .nowIdleOpensLimit, .nowLocked, .nowLockedBlue, .nowNormal, .nowNormalExtraSites, .nowEnding,
+                 .nowIdlePresets:
                 .now
             case .blockLists, .blockListsAlwaysOn, .blockListsSuggestions, .blockListsRename, .blockListsRenameEmpty,
                  .blockListsRenameTaken, .blockListsDeletePending:
@@ -182,7 +189,7 @@
                  .newListEmpty, .listDeleteAlert, .listDeleteAlertEmpty, .settingsUpdatesUpToDate,
                  .settingsUpdateAvailable, .settingsUpdateInstalling, .settingsUpdateFailed, .scheduleEditorSites,
                  .limitEditorListsAndSites, .limitEditorOpens, .limitEditorOpensNew, .limitEditorOverlap,
-                 .menuBarIdleWithSites,
+                 .menuBarIdleWithSites, .menuBarPresets, .presetEditor,
                  .listDeleteAlertLimitKeepsSites, .onboardingWelcome, .onboardingWelcomeArch, .onboardingWelcomeDoor,
                  .onboardingProtection, .onboardingProtectionChecking, .onboardingProtectionMissing,
                  .onboardingBrowsers, .onboardingBrowsersDenied, .onboardingBrowsersMany, .onboardingNotifications,
@@ -342,7 +349,8 @@
                  .blockListsSuggestions, .blockListsRename, .blockListsRenameEmpty, .blockListsRenameTaken, .newList,
                  .newListEmpty, .listDeleteAlert, .listDeleteAlertEmpty, .nowIdleExtraSites, .nowIdlePickerTyping,
                  .nowIdlePickerAlreadyIn, .scheduleEditorSites, .limitEditorListsAndSites, .limitEditorOpens,
-                 .limitEditorOpensNew, .limitEditorOverlap, .menuBarIdleWithSites, .onboardingWelcome, .onboardingWelcomeArch,
+                 .limitEditorOpensNew, .limitEditorOverlap, .menuBarIdleWithSites, .nowIdlePresets, .presetEditor,
+                 .menuBarPresets, .onboardingWelcome, .onboardingWelcomeArch,
                  .onboardingWelcomeDoor, .onboardingProtection, .onboardingProtectionChecking,
                  .onboardingProtectionMissing, .onboardingBrowsers, .onboardingBrowsersDenied, .onboardingBrowsersMany,
                  .onboardingNotifications, .onboardingFirstList, .onboardingFirstListRefused, .onboardingMenuBar,
@@ -521,6 +529,20 @@
 
         /// Each list's category: None everywhere, except
         /// in the scene about suggestions.
+        /// The saved presets: none, except in the scenes about them.
+        var presets: SessionPresetLibrary {
+            switch self {
+            case .nowIdlePresets:
+                SessionPresetLibrary(
+                    previewPresets: PreviewSampleData.presets, presetToConfirm: PreviewSampleData.workPreset.id
+                )
+            case .menuBarPresets, .presetEditor:
+                SessionPresetLibrary(previewPresets: PreviewSampleData.presets)
+            default:
+                SessionPresetLibrary(previewPresets: [])
+            }
+        }
+
         var listPreferences: ListPreferences {
             switch self {
             case .blockListsSuggestions: ListPreferences(previewCategories: [PreviewSampleData.social.id: "social"])

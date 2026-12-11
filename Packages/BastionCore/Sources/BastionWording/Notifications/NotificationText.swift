@@ -40,6 +40,9 @@ public struct NotificationText: Sendable, Equatable {
             title = change.appliedSummary(before: baseline, in: context)
             body = requestedAt.map { NotificationText.changeBody(requestedAt: $0, in: context) }
                 ?? "The change you asked for has taken effect."
+        case .passBack(let left, let perWeek):
+            title = "An emergency pass is back"
+            body = "\(left) of \(perWeek) left this week. Use one from Settings."
         }
     }
 
@@ -71,6 +74,8 @@ public struct NotificationText: Sendable, Equatable {
             return "A daily limit is used up"
         case .changeTookEffect:
             return "A waiting change takes effect"
+        case .passBack:
+            return "An emergency pass comes back"
         }
     }
 

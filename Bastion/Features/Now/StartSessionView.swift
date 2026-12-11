@@ -2,26 +2,23 @@ import BastionCore
 import BastionWording
 import SwiftUI
 
-/// The idle Now screen: pick a duration, lists and sites, and strictness, then start.
+/// The idle Now screen: pick a duration, lists and sites, and strictness, then start. A
+/// session preset fills them all in at once.
 struct StartSessionView: View {
-    /// A preset length or the user's own.
-    private enum DurationChoice: Hashable {
-        case preset(seconds: Double)
-        case custom
-    }
-
     let lists: [BlockList]
     let cooldowns: Cooldowns
 
     @Environment(AppModel.self) private var model
-    @State private var durationChoice = DurationChoice.preset(seconds: SessionPresets.defaultDuration)
-    @State private var customMinutes = 45
+    @State private var duration = SessionLengths.defaultDuration
     @State private var selectedListIDs: Set<UUID>
     /// The session's sites of its own, in the order they were added.
     @State private var addedRules: [DomainRule]
     /// The site being typed in the picker; Start adds it.
     @State private var siteEntry: SiteEntry
     @State private var strictness = SessionStrictness.normal
+    /// The preset the choice was filled in from; it stays chosen when the choice is changed.
+    @State private var chosenPresetID: UUID?
+    @State private var presetEditing: PresetEditing?
 
     /// - Parameters:
     ///   - initiallyChosen: the lists chosen when the view first appears. None in the app;
@@ -46,6 +43,21 @@ struct StartSessionView: View {
             strictnessGroup
             startRow
         }
+        .sheet(item: $presetEditing) { editing in
+            PresetEditor(editing: editing, lists: lists) { saved in
+                if editing.isNew {
+                    chosenPresetID = saved.id
+                }
+            }
+            .environment(model)
+        }
+        // A Locked preset chosen in the menu bar panel is started from here, where its
+        // strictness is in plain sight.
+        .onChange(of: model.presets.presetToConfirm, initial: true) {
+            if let preset = model.presets.takePresetToConfirm() {
+                choose(preset)
+            }
+        }
     }
 
     // MARK: - Duration
@@ -53,34 +65,65 @@ struct StartSessionView: View {
     private var durationGroup: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 4) {
-                SectionLabel("Focus session")
+                HStack(spacing: 12) {
+                    SectionLabel("Focus session")
+                    Spacer(minLength: 0)
+                    presetMenu
+                }
+                .frame(height: 24)
                 CountdownNumeral(seconds: duration, size: 88, lineHeight: 92)
             }
-            GlassSegmentedPicker("Duration", options: durationOptions, selection: $durationChoice)
-            if durationChoice == .custom {
-                Stepper(
-                    CountText.text(customMinutes, one: "minute", other: "minutes"),
-                    value: $customMinutes, in: customMinutesRange, step: 5
-                )
-                    .fixedSize()
-            }
+            SessionLengthPicker(duration: $duration)
         }
     }
 
-    private var duration: Double {
-        switch durationChoice {
-        case .preset(let seconds): seconds
-        case .custom: Double(customMinutes) * 60
+    // MARK: - Presets
+
+    private var chosenPreset: SessionPreset? {
+        chosenPresetID.flatMap(model.presets.preset(id:))
+    }
+
+    private var presetMenu: some View {
+        PresetMenu(
+            presets: model.presets.presets,
+            chosen: chosenPreset,
+            isChanged: chosenPreset.map {
+                !$0.matches(listIDs: chosenListIDs, rules: addedRules, duration: duration, strictness: strictness)
+            } ?? false,
+            canSaveChoice: !NamedSelection.choosesNothing(listIDs: chosenListIDs, rules: addedRules),
+            choose: choose,
+            saveChanges: saveChangesToChosenPreset,
+            saveAsNew: {
+                presetEditing = PresetEditing(preset: choiceAsPreset(id: UUID(), name: ""), isNew: true)
+            },
+            edit: { presetEditing = PresetEditing(preset: $0, isNew: false) }
+        )
+    }
+
+    /// Fills the choice in from `preset`, or leaves it as it is and forgets the preset.
+    private func choose(_ preset: SessionPreset?) {
+        chosenPresetID = preset?.id
+        guard let preset else {
+            return
         }
+        selectedListIDs = preset.listIDs.intersection(lists.map(\.id))
+        addedRules = preset.rules
+        duration = preset.duration
+        strictness = preset.strictness
     }
 
-    private var durationOptions: [GlassSegmentedPicker<DurationChoice>.Option] {
-        SessionPresets.durations.map { .init(value: .preset(seconds: $0), title: DurationText.label(forDuration: $0)) }
-            + [.init(value: .custom, title: "Custom…")]
+    private func choiceAsPreset(id: UUID, name: String, focusName: String? = nil) -> SessionPreset {
+        SessionPreset(
+            id: id, name: name, listIDs: chosenListIDs, rules: addedRules, duration: duration, strictness: strictness,
+            focusName: focusName
+        )
     }
 
-    private var customMinutesRange: ClosedRange<Int> {
-        Int(PolicyLimits.sessionDuration.lowerBound / 60)...Int(PolicyLimits.sessionDuration.upperBound / 60)
+    private func saveChangesToChosenPreset() {
+        guard let chosen = chosenPreset else {
+            return
+        }
+        model.presets.save(choiceAsPreset(id: chosen.id, name: chosen.name, focusName: chosen.focusName))
     }
 
     // MARK: - Lists and sites
@@ -119,18 +162,11 @@ struct StartSessionView: View {
     private var strictnessGroup: some View {
         VStack(alignment: .leading, spacing: 10) {
             GroupLabel("Strictness")
-            GlassSegmentedPicker("Strictness", options: strictnessOptions, selection: $strictness, optionWidth: 92)
+            StrictnessPicker(strictness: $strictness)
             Text(strictnessExplanation)
                 .typeScale(.body)
                 .foregroundStyle(Color.bastionTextSecondary)
         }
-    }
-
-    private var strictnessOptions: [GlassSegmentedPicker<SessionStrictness>.Option] {
-        [
-            .init(value: .normal, title: "Normal"),
-            .init(value: .locked, title: "Locked", icon: .smallPadlock),
-        ]
     }
 
     private var strictnessExplanation: String {
@@ -174,6 +210,7 @@ struct StartSessionView: View {
         let request = DaemonRequest.startSessionWithSites(
             listIDs: chosenListIDs, rules: addedRules, duration: duration, strictness: strictness
         )
-        Task { await model.perform(request) }
+        let presetID = chosenPresetID
+        Task { await model.startSession(request, fromPreset: presetID) }
     }
 }

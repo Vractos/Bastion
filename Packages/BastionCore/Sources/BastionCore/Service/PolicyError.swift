@@ -38,4 +38,12 @@ public enum PolicyError: Error, Sendable, Codable, Equatable {
     case waitingForGap
     /// Something else blocks every site of the limit, so an open would unblock nothing.
     case blockedForAnotherReason
+    /// Emergency passes are off (0 a week).
+    case emergencyPassesOff
+    /// Every emergency pass of the last week is used.
+    case noEmergencyPassLeft
+    /// The pass was asked for a session, limit or schedule window that is not running.
+    case nothingToLift
+    /// A number of passes a week outside `PolicyLimits.emergencyPassesPerWeek`.
+    case invalidEmergencyPassCount
 }

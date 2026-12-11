@@ -27,6 +27,9 @@ struct SettingsScreen: View {
                     limits: model.dailyLimits
                 )
                 CooldownsSection(cooldowns: model.cooldowns)
+                EmergencyPassesSection(passes: model.emergencyPasses)
+                FocusModesSection()
+                IntegrationsSection()
                 // Cosmetic choices, kept by the app: no cooldown, applied at once.
                 AccentSection()
                 ShieldMessageSection()

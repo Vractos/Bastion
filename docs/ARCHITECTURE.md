@@ -98,8 +98,8 @@ AppKit.
 | `BastionWording` | the app only | The English wording of the interface and the banners: durations, counts, times of day, schedules, limits, waiting changes, refusals, the delete alert and the notification texts. Foundation only, so it is tested like the rest. |
 
 The app-only part of `BastionCore` is the folders `Watching/` (all but `UsageMeasurement`,
-which a usage report carries), `Notifications/`, `Preferences/`, `Starters/` and
-`Onboarding/`, and a few
+which a usage report carries), `Notifications/`, `Preferences/`, `Starters/`,
+`Onboarding/`, `Presets/`, `Focus/` and `Integrations/`, and a few
 files in the shared folders: the XPC client and its reply order, `BlockDecider`,
 `ListDeletionConsequences`, `ExtraSiteCoverage`, `URLComponents.isWebPage`,
 `LimitUsageDecider`, `LimitMinutesStep`, `WallTimeJitter`, `Schedule.nextToOpen` and
@@ -129,7 +129,8 @@ The app and the daemon talk over one XPC Mach service, named in `DaemonService`.
   keeps them exhaustive on both sides.
 - **Requests.** The app can ask for the status, submit a `Change`, cancel a waiting
   change, start a session, ask to end it early, take that request back, report usage,
-  start an open of an opens limit, and ask for an update to be installed (see "Updates").
+  start an open of an opens limit, use an emergency pass, and ask for an update to be
+  installed (see "Updates").
   There is no request that sets state directly.
   - A session on lists and sites of its own is `startSessionWithSites`. It is a new case
     and not a field added to `startSession`, because a case never gets a new field: an
@@ -139,6 +140,11 @@ The app and the daemon talk over one XPC Mach service, named in `DaemonService`.
     It is the one sanctioned way to block less at once: the cooldown guarded the allowance
     when the limit was made or raised, so waiting again would only repeat that rule. The
     daemon refuses it by `OpenAvailability` (see "Daily limits and usage").
+  - `useEmergencyPass(target:)` is the second, and last, sanctioned way to block less at
+    once. It spends one of the passes a week the person set, and raising that number
+    waited the cooldown (`Change.setEmergencyPasses`). It ends a session, or lifts one
+    limit or one schedule, never another source's block. The daemon refuses it by
+    `EmergencyPassAvailability` (see "Emergency passes").
 - **Replies.** `status` (a read-only `StatusSnapshot` and the `DaemonHealth`), `refused`
   (a `PolicyError`; nothing changed), `unavailable` (the daemon cannot serve requests,
   for example while its state is unreadable; what was blocked stays blocked) and
@@ -427,6 +433,26 @@ change them. On the shield, such a site is `BlockReason.scheduleSite`. An edit a
 once only if the new schedule names every list and site the old one named and covers it
 at every minute of the week. Anything else waits.
 
+### Emergency passes
+
+A pass is a way out the person sets up in advance: 0 to 3 a week, 0 (off) by default, so
+an update never hands one out. More passes wait the cooldown; fewer apply at once. A pass
+is used only from Settings, after a 10-second wait in the app's sheet (friction only; the
+daemon decides). `EmergencyPassAvailability` is the one rule: passes on, one left, the
+target running, not lifted already.
+
+- **A session** ends at once, Normal or Locked.
+- **A limit** is lifted for the rest of the usage day: it blocks nothing and is charged
+  nothing until the daily reset, which keeps its trusted-clock rule, so moving the date
+  neither ends the lift early nor stretches it. Then it counts again from zero.
+- **A schedule** is lifted until its open window closes, or the daily reset if that comes
+  first. Its next window blocks again.
+- Everything else keeps blocking: the Always-on list, the Adult content preset, sessions,
+  other schedules and limits, and waiting changes keep their wait.
+- A pass comes back `PolicyLimits.emergencyPassRecharge` (7 days) after its use, on the
+  trusted clock. The uses and the lifts (`PassLift`) live in `BlockingState`, outside
+  `DailyUsage`, like the open timers.
+
 ### Bounds
 
 `PolicyLimits` holds the bounds on everything the user can set: durations, numbers of
@@ -489,8 +515,9 @@ the trusted clock.
   files keep loading. `StateFileTests` fails for any saved key that is not classified in
   `keysWithDefaults`.
 - These fields have defaults: a session's and a schedule's `rules` (none), a limit's
-  `allowance` (time a day), `openTimers` (none running, none ended), and each usage
-  entry's `opens` (none started). A limit on lists plus sites is its own `LimitSubject`
+  `allowance` (time a day), `openTimers` (none running, none ended), each usage
+  entry's `opens` (none started), `emergencyPassesPerWeek` (0, off), `emergencyPassUses`
+  and `passLifts` (none). A limit on lists plus sites is its own `LimitSubject`
   case, `listsAndSites`, so limits saved as `.site` or `.list` still decode.
 - `Change` is the exception: its coding is synthesized, which gives a missing key no
   default. A change that needs a new field becomes a new case (`addListWithRules` next to
@@ -508,21 +535,51 @@ by hand gives a different colour, sentence or fewer banners, never a way around 
 - The accent colour (five presets, amber by default).
 - The shield message: none, one of three built-in sentences, or the user's own text of at
   most 120 characters.
-- The four notification switches, and the notification baseline (see below).
+- The five notification switches, and the notification baseline (see below).
 - Whether to check for updates automatically (on by default).
 - Per-list suggestion settings (category, hidden suggestions, removed sites) and the lists
   last used for a session.
 - Whether onboarding is done (see "First-run onboarding").
+- Session presets, which preset started the running session, and the Focus and
+  integration switches (see "Presets, macOS Focus and integrations").
 
 **Notifications.** The daemon's events never leave it. The app derives banners from two
 statuses in a row (`NotificationDecider`, in `BastionCore`). It compares a small baseline
 with no countdowns in it, saved in its defaults, so a restart repeats nothing. A change
 that took effect is inferred from it leaving the queue at its due time. Banners have no
-sound: a session ended, 5 minutes left on a limit, a limit used up (off by default), and a
-waiting change took effect. An open of an opens limit that is about to end gets a banner 2
+sound: a session ended, 5 minutes left on a limit, a limit used up (off by default), a
+waiting change took effect, and an emergency pass came back (off by default). An open of an opens limit that is about to end gets a banner 2
 minutes before (`NotificationDecider.openEndingWarning`), under the same switch as the
 5-minute limit banner; an open of 2 minutes or less gets none, and opens limits get no
 5-minute or used-up banner.
+
+## Presets, macOS Focus and integrations
+
+All three live in the app. None is a way around a block: each ends in an ordinary
+`startSessionWithSites` (or `requestSessionEnd`), which the daemon decides as for a click.
+
+- **Session presets** (`SessionPreset`, `SessionPresetBook`) name a session's lists, sites,
+  length, strictness and macOS Focus. A preset only describes a request, so saving one is
+  no `Change` and waits for nothing. Now's preset menu fills the session in from one; the
+  menu bar panel shows them in place of the three lengths, and a Locked preset opens Now
+  to be started there. The app writes down which preset started the running session
+  (`PresetSessionMark`); the daemon knows sessions, not presets.
+- **Bastion to Focus.** No public API lets an app turn a Focus on, so the person makes a
+  shortcut named "Bastion Focus", and the app runs it with `/usr/bin/shortcuts` and the
+  input `Work on` or `Work off` (`FocusAction`). `FocusSyncDecider` turns a preset's Focus on
+  once when its session starts and off once when it is over, and leaves alone a session
+  the Focus itself started. What it turned on is saved, so a restart still turns it off.
+- **Focus to Bastion.** `BastionFocusFilter` is a `SetFocusFilterIntent` that names a
+  preset. When its Focus turns on and no session runs, the preset starts; when it turns
+  off, a Normal session it started asks to end, after the usual wait
+  (`FocusFilterDecision`). A Locked one runs to its end.
+- **Raycast** (`Integrations/Raycast/`, off by default). While switched on, the app writes
+  `IntegrationStatus` (session, presets and today's limits: names only, never sites, and
+  nothing about passes) and a random token to
+  `~/Library/Application Support/Bastion/Integration/` (0700, files 0600). The extension
+  starts a preset with `bastion://start?preset=<id>&token=<token>` (`IntegrationLink`):
+  only a saved preset, as saved, only with the token, and a Locked one opens Now.
+  Switching it off deletes the folder.
 
 ## First-run onboarding
 
@@ -782,14 +839,21 @@ Bastion/                 the app target (a filesystem-synced folder)
                            copy of the preset
                            list
   Features/                one folder per screen: Now, BlockLists, Schedules, Limits, Settings,
+                           Passes (the emergency pass sheet, opened only from Settings),
+                           Presets (the preset editor),
                            each with the helpers it uses (status column widths, and the
-                           session presets, which the menu bar also reads), and Onboarding:
+                           session lengths, which the menu bar also reads), and Onboarding:
                            its window, the gate, the steps, the guide panel and the flight
                            into the menu bar
   Updates/                 UpdateChecker (asks GitHub whether a newer version is out) and
                            GitHubReleaseFetcher; installing is the daemon's
   MenuBar/                 the menu bar item, its glyph and its panel
   Notifications/           posting banners, permission, banner clicks
+  Focus/                   macOS Focus: FocusSync and FocusShortcutRunner (Bastion to Focus),
+                           BastionFocusFilter, SessionPresetEntity and its query, and
+                           FocusFilterBridge (Focus to Bastion)
+  Integrations/            LocalIntegration and IntegrationFiles: the Raycast extension's
+                           status file, token and start links
   Design/                  colours, type scale, styles and the controls more than one screen
                            uses, among them ListsAndSitesPicker (lists plus sites of their
                            own, for sessions, schedules and limits) and its chips (ListChip,
@@ -822,6 +886,13 @@ Packages/BastionCore/    the local Swift package
     Limits/                  LimitDefinition, LimitSubject, LimitAllowance, LimitLoosening,
                              DailyLimit, LimitStatus, OpensStatus, OpenAvailability; app
                              only: LimitUsageDecider, LimitMinutesStep, OpensOverlap
+    Passes/                  EmergencyPassTarget, EmergencyPassStatus,
+                             EmergencyPassAvailability (and the sheet's targets)
+    Presets/                 app only: SessionPreset, SessionPresetBook, SessionPresetProblem,
+                             PresetSessionMark
+    Focus/                   app only: FocusAction, FocusSyncState, FocusSyncDecider,
+                             FocusFilterDecision
+    Integrations/            app only: IntegrationStatus, IntegrationLink
     Watching/                app only, but for UsageMeasurement: the pure parts of the tab
                              watcher and of usage measurement (UsagePass, UsageReport,
                              UsageMeasurement, ShieldQuery, ShieldClock, ShieldAppearance,
@@ -848,7 +919,7 @@ Packages/BastionCore/    the local Swift package
   Sources/BastionEngine/   linked by the daemon only
     Time/                    ClockReading, TrustedClock, TrustedInstant, SystemClockSource
     State/                   BlockingState, BlockConfiguration, FocusSession, PendingChange,
-                             DailyUsage, OpenTimer, ChangeEffect, StateEvent
+                             DailyUsage, OpenTimer, PassLift, ChangeEffect, StateEvent
     Hosts/                   HostsSection, HostsFileEnforcer
     Store/                   StateFile, StateStore
     Service/                 BlockingCoordinator, the XPC listener and service, AppSupervisor,
@@ -864,6 +935,8 @@ Packages/BastionCore/    the local Swift package
                              list names in sentences
     Schedule/                ScheduleText
     Limits/                  LimitText
+    Passes/                  PassText
+    Presets/                 PresetText
     Service/                 Change summaries, TakesEffectText, PendingText, CooldownText,
                              PolicyError messages
     Notifications/           NotificationText
@@ -873,6 +946,8 @@ Packages/BastionCore/    the local Swift package
                            BastionTestSupport (fixtures)
 Support/                 the app's entitlements, its partial Info.plist (Bastion-Info.plist,
                          which registers the URL scheme) and the two launchd job files
+Integrations/Raycast/    the Raycast extension (TypeScript; never linked by the app or the
+                         daemon): the status widget and the Start Preset command
 scripts/                 install.sh, get-bastion.sh (the one-line install), make-release.sh,
                          dev-daemon.sh, update-adult-preset.sh, check-invariants.sh,
                          make-app-icon.py, spike-hosts.sh
@@ -928,6 +1003,16 @@ These are accepted. Each one is a trade-off, not a bug.
 - Only the previous app is kept, in `updates/previous/`, until the next update. There is no
   way back to an older version through the app; the one-line install always installs the
   latest release.
+
+**Presets, Focus and integrations**
+
+- Bastion turns a Focus on only through a shortcut the person makes; without it, presets
+  still start, and the Focus stays as it is. A Focus turned on while the app was not
+  running is turned off at its next launch.
+- Turning a Focus off by hand asks a Normal session it started to end, after the
+  end-early wait; it never ends a Locked one or a session started any other way.
+- Any process running as the person can read the integration token and start a saved
+  preset. That only ever blocks more.
 
 **The hosts file**
 
@@ -990,7 +1075,8 @@ These are accepted. Each one is a trade-off, not a bug.
   early; the daemon then refuses the start, and the app opens Limits.
 - The gap and the daily count of opens are only as strong as the trusted clock across a
   restart: setting the date forward while the Mac is off shortens the gap and can bring the
-  next day's opens early, as it shortens sessions.
+  next day's opens early, as it shortens sessions. The same goes for emergency passes: the
+  date set forward while the Mac is off brings a used pass back early.
 
 **Time**
 

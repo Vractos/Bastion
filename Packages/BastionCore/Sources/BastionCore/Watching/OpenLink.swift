@@ -15,7 +15,7 @@ public struct OpenLink: Sendable, Equatable {
     /// Must match Bastion/Shield/shield.html.
     public static let limitKey = "limit"
     /// Must match Bastion/Shield/shield.html.
-    public static let tokenKey = "token"
+    public static let tokenKey = StrictLink.tokenKey
     /// Must match Support/Bastion-Info.plist (`CFBundleURLSchemes`).
     public static let schemes: Set<String> = ["bastion", "bastion-dev"]
 
@@ -26,22 +26,7 @@ public struct OpenLink: Sendable, Equatable {
     /// host, a path, a user, password, port or fragment, or a query other than one `limit`
     /// (a UUID) and one `token` (an `OpenToken`).
     public init?(url: URL) {
-        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              let scheme = components.scheme?.lowercased(), OpenLink.schemes.contains(scheme),
-              components.host?.lowercased() == OpenLink.host,
-              components.path.isEmpty || components.path == "/",
-              components.user == nil, components.password == nil, components.port == nil,
-              components.fragment == nil,
-              let items = components.queryItems, items.count == 2
-        else {
-            return nil
-        }
-        let limits = items.filter { $0.name == OpenLink.limitKey }
-        let tokens = items.filter { $0.name == OpenLink.tokenKey }
-        guard limits.count == 1, tokens.count == 1,
-              let limitText = limits.first?.value, let limitID = UUID(uuidString: limitText),
-              let tokenText = tokens.first?.value, let token = OpenToken(text: tokenText)
-        else {
+        guard let (limitID, token) = StrictLink.parse(url, host: OpenLink.host, idKey: OpenLink.limitKey) else {
             return nil
         }
         self.limitID = limitID

@@ -5,7 +5,7 @@ import Combine
 import OSLog
 import SwiftUI
 
-/// The four kinds of banner, one switch each. Banners only, never a sound.
+/// The five kinds of banner, one switch each. Banners only, never a sound.
 ///
 /// While banners are off for Bastion in System Settings the switches would promise what
 /// the system will not do, so they are dimmed (keeping their values) and a button leads to

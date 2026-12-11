@@ -35,7 +35,8 @@ extension BlockingState {
                 sources.append(.init(reason: .sessionSite(sessionID: session.id), rules: session.rules))
             }
         }
-        for schedule in configuration.schedules where activeScheduleIDs.contains(schedule.id) {
+        for schedule in configuration.schedules
+        where activeScheduleIDs.contains(schedule.id) && !isLiftedByPass(scheduleID: schedule.id) {
             // The lists as they are now, not as they were when the window opened: a
             // schedule is standing configuration, like the always-on list. What protects
             // it is that removing a site, and shortening the schedule, wait the cooldown.
@@ -62,9 +63,13 @@ extension BlockingState {
     }
 
     /// Why the sites of a limit are blocked right now, or `nil` while they are open. An opens
-    /// limit does not depend on whether usage is measured (`BlockReason.ofOpensLimit`).
+    /// limit does not depend on whether usage is measured (`BlockReason.ofOpensLimit`). A
+    /// limit an emergency pass lifted blocks nothing for the rest of the day.
     private func reasonToBlock(_ limit: DailyLimit) -> BlockReason? {
-        switch limit.definition.allowance {
+        if isLiftedByPass(limit) {
+            return nil
+        }
+        return switch limit.definition.allowance {
         case .timePerDay:
             BlockReason.ofLimit(limit.id, isUsedUp: isUsedUp(limit), isUsageMeasured: isUsageMeasured)
         case .opens:
@@ -83,10 +88,12 @@ extension BlockingState {
             session: session.map { status(of: $0, lists: sessionLists) },
             pendingChanges: pendingChanges.map(status(of:)),
             schedules: configuration.schedules,
-            activeScheduleIDs: activeScheduleIDs,
+            // A schedule a pass lifted is not open for anyone who reads the snapshot.
+            activeScheduleIDs: activeScheduleIDs.filter { !isLiftedByPass(scheduleID: $0) },
             limits: configuration.limits.map(status(of:)),
             isUsageMeasured: isUsageMeasured,
-            activeBlocks: activeBlocks(sessionLists: sessionLists)
+            activeBlocks: activeBlocks(sessionLists: sessionLists),
+            emergencyPasses: emergencyPassStatus
         )
     }
 
@@ -124,7 +131,10 @@ extension BlockingState {
                 nextOpenTime: gapEnd(of: limit).map(clock.wallTime(of:))
             )
             : nil
-        return LimitStatus(limit: limit, usedSeconds: usedSeconds(of: limit), isUsedUp: isUsedUp(limit), opens: opens)
+        return LimitStatus(
+            limit: limit, usedSeconds: usedSeconds(of: limit), isUsedUp: isUsedUp(limit), opens: opens,
+            liftedByPass: isLiftedByPass(limit)
+        )
     }
 
     private func status(of pending: PendingChange) -> PendingChangeStatus {

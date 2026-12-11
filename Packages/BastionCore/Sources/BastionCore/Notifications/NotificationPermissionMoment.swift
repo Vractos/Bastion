@@ -27,7 +27,7 @@ public enum NotificationPermissionMoment {
             // The banner before the open ends is a limit banner (`limitAlmostUsed`).
             snapshot.limits.first { $0.id == limitID }?.opens?.isOpenRunning == true ? .limitAlmostUsed : nil
         case .status, .cancelPendingChange, .requestSessionEnd, .cancelSessionEndRequest, .reportUsage,
-             .installUpdate:
+             .installUpdate, .useEmergencyPass:
             nil
         }
     }

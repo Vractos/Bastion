@@ -50,4 +50,13 @@ public enum DaemonRequest: Sendable, Codable, Equatable {
     /// (`OpenAvailability`). The app's one-time token (the shield's link) is only the app's own
     /// fence against other pages; the daemon never relies on it.
     case startOpen(limitID: UUID)
+    /// Use an emergency pass on `target`: end the session, or lift the limit for the rest of
+    /// the day, or the schedule until its window closes. Answered like `.status`.
+    ///
+    /// Not a `Change`: it changes no configuration and spends only the passes the person set
+    /// up, and raising that number waited the cooldown (`Change.setEmergencyPasses`).
+    ///
+    /// Gotcha: the daemon checks everything itself (`EmergencyPassAvailability`). The app's
+    /// wait before its Use button is friction only; the daemon never relies on it.
+    case useEmergencyPass(target: EmergencyPassTarget)
 }

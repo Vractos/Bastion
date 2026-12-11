@@ -15,13 +15,16 @@ public enum NotificationKind: String, CaseIterable, Codable, Sendable {
     case limitUsedUp
     /// "A waiting change takes effect".
     case changeTookEffect
+    /// "An emergency pass comes back", a week after it was used.
+    case passBack
 
-    /// Whether the switch is on in a fresh install. Only "used up" starts off.
+    /// Whether the switch is on in a fresh install. "Used up" and "a pass comes back" start
+    /// off: a pass is kept out of the way on purpose.
     public var isOnByDefault: Bool {
         switch self {
         case .sessionEnded, .limitAlmostUsed, .changeTookEffect:
             true
-        case .limitUsedUp:
+        case .limitUsedUp, .passBack:
             false
         }
     }

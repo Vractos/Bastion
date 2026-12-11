@@ -69,6 +69,15 @@ extension BlockConfiguration {
             return try effect(ofUpdating: limitID, to: definition)
         case .deleteLimit(let limitID):
             return try effect(ofDeleting: limitID)
+        case .setEmergencyPasses(let perWeek):
+            guard PolicyLimits.emergencyPassesPerWeek.contains(perWeek) else {
+                throw .invalidEmergencyPassCount
+            }
+            if perWeek == emergencyPassesPerWeek {
+                return .unchanged
+            }
+            // More passes is more ways out: it waits, like a longer budget.
+            return perWeek > emergencyPassesPerWeek ? .blocksLess : .blocksMore
         }
     }
 
@@ -117,6 +126,8 @@ extension BlockConfiguration {
             replaceDefinition(ofLimit: limitID, with: definition)
         case .deleteLimit(let limitID):
             limits.removeAll { $0.id == limitID }
+        case .setEmergencyPasses(let perWeek):
+            emergencyPassesPerWeek = perWeek
         }
         return self != before
     }

@@ -99,9 +99,10 @@ extension BlockingState {
         }
         var events: [StateEvent] = []
         // The daemon must not trust the app's IDs: an opens limit is never charged, whatever
-        // the report names.
+        // the report names, and neither is a limit an emergency pass lifted for the day.
         for limit in configuration.limits
-        where limitIDs.contains(limit.id) && !limit.definition.allowance.isOpens && !isUsedUp(limit) {
+        where limitIDs.contains(limit.id) && !limit.definition.allowance.isOpens && !isUsedUp(limit)
+            && !isLiftedByPass(limit) {
             usage.setSeconds(min(usedSeconds(of: limit) + charge, limit.definition.secondsPerDay), for: limit.id)
             if isUsedUp(limit) {
                 events.append(.limitReached(limitID: limit.id))

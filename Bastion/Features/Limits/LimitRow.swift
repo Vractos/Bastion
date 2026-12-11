@@ -94,7 +94,8 @@ struct LimitRow: View {
     /// Gotcha: whether it can is `OpenAvailability`, the rule the daemon's `startOpen` and the
     /// shield ask, over every site of the limit; never a test of the row's own.
     private var openMinutesEach: Int? {
-        guard case .opens(_, let minutesEach, _) = definition.allowance else {
+        // A limit a pass lifted blocks nothing today: an open would add nothing.
+        guard case .opens(_, let minutesEach, _) = definition.allowance, !status.isLiftedByPass else {
             return nil
         }
         let availability = OpenAvailability.of(status, lists: lists, activeBlocks: model.activeBlocks)
@@ -120,7 +121,8 @@ struct LimitRow: View {
     private func stateText(in context: WordingContext) -> some View {
         Text(LimitText.state(of: status, isUsageMeasured: isUsageMeasured, in: context))
             .typeScale(.caption)
-            .foregroundStyle(Color.bastionTextSecondary)
+            // A pass is session state, so its line takes the accent.
+            .foregroundStyle(status.isLiftedByPass ? AnyShapeStyle(.bastionAccent) : AnyShapeStyle(Color.bastionTextSecondary))
             .lineLimit(1)
     }
 }

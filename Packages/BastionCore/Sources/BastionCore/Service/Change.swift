@@ -35,4 +35,7 @@ public enum Change: Sendable, Codable, Equatable {
     /// Replaces the whole definition. Blocks less if it has more minutes or another subject.
     case updateLimit(limitID: UUID, definition: LimitDefinition)
     case deleteLimit(limitID: UUID)
+    /// How many emergency passes a week (`PolicyLimits.emergencyPassesPerWeek`). Fewer applies
+    /// at once; more waits the cooldown, like every loosening.
+    case setEmergencyPasses(perWeek: Int)
 }

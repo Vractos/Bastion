@@ -31,4 +31,8 @@ public enum StateEvent: Sendable, Equatable {
     case usageMeasurementLost
     /// The app reports usage again: limited sites follow their budgets again.
     case usageMeasurementRestored
+    /// An emergency pass was used on this target. A session pass also returns `sessionEnded`.
+    case emergencyPassUsed(target: EmergencyPassTarget)
+    /// What a pass lifted blocks again: the day ended, or the schedule's window closed.
+    case passLiftEnded(target: EmergencyPassTarget)
 }

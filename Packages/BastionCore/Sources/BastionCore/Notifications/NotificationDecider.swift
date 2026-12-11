@@ -67,6 +67,24 @@ public enum NotificationDecider {
         return sessionEvents(after: baseline, in: snapshot, now: now)
             + limitEvents(after: baseline, in: snapshot, now: now)
             + changeEvents(after: baseline, in: snapshot, now: now, answering: request)
+            + passEvents(after: baseline, in: snapshot, now: now)
+    }
+
+    // MARK: - Emergency passes
+
+    /// A pass came back: more are left than before, at the time the baseline said the next
+    /// one would come back. More left for any other reason (the person raised the number a
+    /// week) gets no banner: the change's own banner says so.
+    private static func passEvents(
+        after baseline: NotificationBaseline, in snapshot: StatusSnapshot, now: Date
+    ) -> [NotificationEvent] {
+        let passes = snapshot.emergencyPasses
+        guard let leftBefore = baseline.passesLeft, let backTime = baseline.passBackTime,
+              passes.left > leftBefore, isJustReached(backTime, now: now)
+        else {
+            return []
+        }
+        return [.passBack(left: passes.left, perWeek: passes.perWeek)]
     }
 
     /// Whether `time` counts as just reached: not more than `slack` in the future, not long
@@ -228,7 +246,7 @@ public enum NotificationDecider {
         case .submit(let change):
             change.target.overlaps(pending.change.target)
         case .status, .startSession, .startSessionWithSites, .requestSessionEnd, .cancelSessionEndRequest, .reportUsage,
-             .installUpdate, .startOpen, nil:
+             .installUpdate, .startOpen, .useEmergencyPass, nil:
             false
         }
     }
@@ -246,7 +264,7 @@ public enum NotificationDecider {
     private static func subjects(neededBy change: Change) -> [Subject] {
         switch change {
         case .addList, .addListWithRules, .deleteList, .setAdultPreset, .setEndEarlyWait, .setLooseningCooldown,
-             .addSchedule, .deleteSchedule, .addLimit, .deleteLimit:
+             .addSchedule, .deleteSchedule, .addLimit, .deleteLimit, .setEmergencyPasses:
             return []
         case .renameList(let listID, _):
             return [.list(listID)]
@@ -268,7 +286,8 @@ public enum NotificationDecider {
         case .deleteSchedule(let scheduleID): .schedule(scheduleID)
         case .deleteLimit(let limitID): .limit(limitID)
         case .addList, .addListWithRules, .renameList, .addRule, .addRules, .removeRule, .setAdultPreset,
-             .setEndEarlyWait, .setLooseningCooldown, .addSchedule, .updateSchedule, .addLimit, .updateLimit:
+             .setEndEarlyWait, .setLooseningCooldown, .addSchedule, .updateSchedule, .addLimit, .updateLimit,
+             .setEmergencyPasses:
             nil
         }
     }

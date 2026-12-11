@@ -29,6 +29,20 @@
         /// The lists chosen on the idle Now screen and blocked by the running sessions.
         static let sessionLists = [social, video]
 
+        /// The presets of the "(Presets)" artboards: Work, Study and Deep work.
+        static let workPreset = SessionPreset(
+            name: "Work", listIDs: [social.id, video.id], rules: Array(extraRules.prefix(1)), duration: 50 * 60,
+            strictness: .normal, focusName: "Work"
+        )
+        static let presets = [
+            workPreset,
+            SessionPreset(name: "Study", listIDs: [social.id, news.id], rules: [], duration: 25 * 60, strictness: .normal),
+            SessionPreset(
+                name: "Deep work", listIDs: [social.id, video.id, news.id], rules: [], duration: 90 * 60,
+                strictness: .locked
+            ),
+        ]
+
         static let alwaysOnRules = rules([
             "linkedin.com", "pinterest.com", "tumblr.com", "threads.net", "snapchat.com", "netflix.com",
             "hulu.com", "primevideo.com", "imgur.com", "quora.com", "buzzfeed.com", "9gag.com",
@@ -214,7 +228,11 @@
                     session: session, activeScheduleIDs: activeScheduleIDs, limits: limits, lists: lists,
                     isUsageMeasured: isUsageMeasured
                 ),
-                update: update
+                update: update,
+                // One pass a week, not used: Settings shows the section as it usually is.
+                emergencyPasses: EmergencyPassStatus(
+                    perWeek: 1, left: 1, nextBackTime: nil, liftedLimitIDs: [], liftedScheduleIDs: []
+                )
             )
         }
 

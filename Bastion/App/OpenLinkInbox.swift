@@ -66,6 +66,10 @@ import OSLog
             waiting.append(url)
             return
         }
+        if let link = IntegrationLink(url: url) {
+            startPreset(for: link, from: previousApplication, model: model)
+            return
+        }
         guard let limitID = limitToStart(for: url) else {
             LinkFocus.giveBack(to: previousApplication)
             return
@@ -81,6 +85,27 @@ import OSLog
                 LinkFocus.giveBack(to: previousApplication)
             } else {
                 MainWindowOpener.shared.open(on: .limits)
+            }
+        }
+    }
+
+    /// A start link from a local integration: a saved preset, only with the integration's
+    /// token, started as from the menu bar (`AppModel.startOrConfirm`): a Normal preset at once,
+    /// and focus goes back; a Locked one opens Now. Never logs the token or the preset.
+    private func startPreset(for link: IntegrationLink, from previousApplication: NSRunningApplication?, model: AppModel) {
+        guard let presetID = model.integration.presetID(allowedBy: link),
+              let preset = model.presets.preset(id: presetID)
+        else {
+            AppLog.links.notice("Ignored a start link: the integration is off, or the token or preset is unknown.")
+            LinkFocus.giveBack(to: previousApplication)
+            return
+        }
+        Task {
+            if let failure = await model.startOrConfirm(preset) {
+                AppLog.links.notice("A start link's preset was refused: \(failure.message, privacy: .public)")
+                MainWindowOpener.shared.open(on: .now)
+            } else if preset.strictness == .normal {
+                LinkFocus.giveBack(to: previousApplication)
             }
         }
     }

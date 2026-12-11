@@ -471,6 +471,24 @@ ClearDark, TintedLight, TintedDark) with Icon Composer's `ictool`; the script's 
 has the command. The app target uses it as `AppIcon`, and the build also writes an
 `AppIcon.icns` fallback.
 
+## The Raycast extension
+
+```sh
+cd Integrations/Raycast
+npm install
+npm run dev      # loads it into Raycast
+npm run lint     # manifest, icon, ESLint and Prettier
+npm run build
+```
+
+It needs Node and Raycast, and nothing from the Swift build. Turn on **Settings ›
+Integrations › Raycast** in the app first; a Debug build writes `Integration-dev`, which
+the extension reads when the installed app's folder is missing. The Swift types it reads
+carry the matching TypeScript files in their "Must match" comments.
+
+Publishing it to the Raycast Store is the maintainer's to do; the steps are in
+`Integrations/Raycast/README.md`.
+
 ## The hosts-file spike
 
 `scripts/spike-hosts.sh` is a test tool, not part of Bastion. It adds a clearly marked test

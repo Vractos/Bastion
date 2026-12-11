@@ -10,10 +10,12 @@ struct MenuBarSessionContent: View {
     /// Whether anything is blocked besides the session's lists and sites.
     let blocksAlwaysOnToo: Bool
 
+    @Environment(AppModel.self) private var model
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .center, spacing: 12) {
-                SessionKindLabel(strictness: session.strictness, size: .panel)
+                SessionKindLabel(strictness: session.strictness, size: .panel, presetName: model.runningPreset?.name)
                 Spacer(minLength: 0)
                 Text("Ends at \(session.endTime.clockTime())")
                     .typeScale(.caption)

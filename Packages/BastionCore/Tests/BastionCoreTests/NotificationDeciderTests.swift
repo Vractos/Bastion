@@ -681,6 +681,7 @@ import Testing
                 .changeTookEffect(pendingID: id, change: .addList(name: "Social"), requestedAt: nil), .changeTookEffect,
                 "change.\(id.uuidString)"
             ),
+            (.passBack(left: 1, perWeek: 1), .passBack, "pass-back"),
         ]
         for (event, kind, identifier) in cases {
             #expect(event.kind == kind)
@@ -690,10 +691,10 @@ import Testing
         #expect(Set(cases.map(\.2)).count == cases.count, "no two events share an identifier")
     }
 
-    @Test func onlyUsedUpStartsSwitchedOff() {
-        #expect(NotificationKind.allCases.filter { !$0.isOnByDefault } == [.limitUsedUp])
+    @Test func onlyUsedUpAndPassesStartSwitchedOff() {
+        #expect(NotificationKind.allCases.filter { !$0.isOnByDefault } == [.limitUsedUp, .passBack])
         #expect(NotificationKind.allCases.map(\.rawValue) == [
-            "sessionEnded", "limitAlmostUsed", "limitUsedUp", "changeTookEffect",
+            "sessionEnded", "limitAlmostUsed", "limitUsedUp", "changeTookEffect", "passBack",
         ])
     }
 }

@@ -15,6 +15,9 @@ public enum NotificationEvent: Sendable, Equatable {
     /// A change that waited out the cooldown has taken effect. `requestedAt` is `nil` for a
     /// change the daemon queued before it recorded request times.
     case changeTookEffect(pendingID: UUID, change: Change, requestedAt: Date?)
+    /// An emergency pass came back, a week after it was used. `left` counts the passes that
+    /// can be used now.
+    case passBack(left: Int, perWeek: Int)
 
     public var kind: NotificationKind {
         switch self {
@@ -24,6 +27,7 @@ public enum NotificationEvent: Sendable, Equatable {
         // Under the same switch as the 5-minute warning: both say a limit is about to block.
         case .openEnding: .limitAlmostUsed
         case .changeTookEffect: .changeTookEffect
+        case .passBack: .passBack
         }
     }
 
@@ -44,6 +48,9 @@ public enum NotificationEvent: Sendable, Equatable {
             "open-ending.\(limit.id.uuidString)"
         case .changeTookEffect(let pendingID, _, _):
             "change.\(pendingID.uuidString)"
+        // One at a time: the next one replaces it.
+        case .passBack:
+            "pass-back"
         }
     }
 }
