@@ -486,8 +486,24 @@ Integrations › Raycast** in the app first; a Debug build writes `Integration-d
 the extension reads when the installed app's folder is missing. The Swift types it reads
 carry the matching TypeScript files in their "Must match" comments.
 
-Publishing it to the Raycast Store is the maintainer's to do; the steps are in
-`Integrations/Raycast/README.md`.
+`Integrations/Raycast/README.md` is the extension's Store page, so it stays written for
+people who install it; development notes belong here.
+
+### Publishing to the Raycast Store
+
+Publishing is the maintainer's to do. It opens a pull request in Raycast's public
+`raycast/extensions` repository, which Raycast's team reviews.
+
+1. Set `author` in `package.json` to the maintainer's Raycast username.
+2. Take screenshots with Raycast's **Capture Window** command, with **Save to Metadata**
+   ticked, and keep them in `metadata/`.
+3. Add a `## [Title] - {PR_MERGE_DATE}` entry at the top of `CHANGELOG.md` for every change
+   people will notice.
+4. `npm run build` and `npm run lint`, then try the built extension in Raycast.
+5. `npm run publish`, which asks to sign in to GitHub and opens the pull request, or adds
+   to the one already open.
+
+Every later update is published the same way, from `Integrations/Raycast`.
 
 ## The hosts-file spike
 
