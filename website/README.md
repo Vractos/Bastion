@@ -10,6 +10,7 @@ with no build step and no dependencies.
 | `styles.css` | Every style. The colours are the app's palette; dark mode follows the system. |
 | `main.js` | The moving parts of the home page: the hero's focus session and the browsers it tries, the arch of browser logos, the waiting-change demo, the Copy button and the closing mark's door lighting up. |
 | `favicon.svg` | The mark, in both appearances. |
+| `og.jpg` | The picture shown when a page is shared (1200 × 630). Keep it a JPEG well under 300 KB, or WhatsApp may show a small cropped thumbnail or no picture. |
 | `icons/` | Logos of the sites and browsers the page names. Sources and licences are in its README. |
 
 ## Previewing
