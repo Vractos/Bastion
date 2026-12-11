@@ -43,6 +43,8 @@ final class AppModel {
     /// How far the daemon is with installing an update, for the Updates section of Settings.
     /// Whether there is a newer version at all is `UpdateChecker`'s to say.
     private(set) var update = UpdateStatus.idle
+    /// The emergency passes: how many are left, and what they lifted.
+    private(set) var emergencyPasses = EmergencyPassStatus.off
 
     private(set) var health = DaemonHealth.healthy
     /// Why the most recent request from the main window did not happen, shown until the next
@@ -53,6 +55,15 @@ final class AppModel {
     /// Gotcha: it can name lists that no longer exist (deleted since, or a development daemon
     /// that was reset). Keep only the ones in `lists` before sending them.
     private(set) var lastSessionChoice: LastSessionChoice
+
+    /// The session presets, and which one started the running session. Kept with the model
+    /// because every way of starting a preset (Now, the menu bar, macOS Focus, an integration)
+    /// goes through it.
+    let presets: SessionPresetLibrary
+    /// Turns a preset's macOS Focus on and off with its session.
+    let focusSync: FocusSync
+    /// The Raycast extension's status file and start links.
+    let integration: LocalIntegration
 
     /// Acts on each snapshot; the model drives it and sends its usage reports. Views read its
     /// status from the environment, not through the model, except the protection summary
@@ -79,12 +90,16 @@ final class AppModel {
 
     init(
         connection: DaemonConnection, tabWatcher: TabWatcher, notifier: any BannerNotifier,
-        lastSessionListStore: any LastSessionListStoring
+        lastSessionListStore: any LastSessionListStoring, presets: SessionPresetLibrary, focusSync: FocusSync,
+        integration: LocalIntegration
     ) {
         daemonConnection = connection
         self.tabWatcher = tabWatcher
         self.notifier = notifier
         self.lastSessionListStore = lastSessionListStore
+        self.presets = presets
+        self.focusSync = focusSync
+        self.integration = integration
         lastSessionChoice = lastSessionListStore.load()
     }
 
@@ -95,11 +110,13 @@ final class AppModel {
         /// nothing.
         convenience init(
             fixedSnapshot: StatusSnapshot, health: DaemonHealth, connection: DaemonConnection,
-            tabWatcher: TabWatcher, notifier: any BannerNotifier, lastSessionListStore: any LastSessionListStoring
+            tabWatcher: TabWatcher, notifier: any BannerNotifier, lastSessionListStore: any LastSessionListStoring,
+            presets: SessionPresetLibrary, focusSync: FocusSync, integration: LocalIntegration
         ) {
             self.init(
                 connection: connection, tabWatcher: tabWatcher, notifier: notifier,
-                lastSessionListStore: lastSessionListStore
+                lastSessionListStore: lastSessionListStore, presets: presets, focusSync: focusSync,
+                integration: integration
             )
             take(fixedSnapshot)
             self.health = health
@@ -155,6 +172,73 @@ final class AppModel {
     /// left alone, so the main window does not show it a second time.
     func performReturningFailure(_ request: DaemonRequest) async -> ActionFailure? {
         await outcome(of: request)
+    }
+
+    /// Starts a session chosen on the Now screen, like `perform`, and writes down the preset
+    /// it was chosen from, if any. The failure goes to the main window's alert.
+    @discardableResult
+    func startSession(_ request: DaemonRequest, fromPreset presetID: UUID?) async -> Bool {
+        let started = await perform(request)
+        if started, let presetID {
+            markRunningSession(presetID: presetID, startedByFocus: false)
+        }
+        return started
+    }
+
+    /// Starts a preset's session as saved, from a place that shows the failure itself: the
+    /// menu bar panel, macOS Focus, an integration.
+    func start(_ preset: SessionPreset, startedByFocus: Bool = false) async -> ActionFailure? {
+        let failure = await performReturningFailure(preset.startRequest(lists: lists))
+        if failure == nil {
+            markRunningSession(presetID: preset.id, startedByFocus: startedByFocus)
+        }
+        return failure
+    }
+
+    /// Starts a preset from a place that is only a glance away (the menu bar panel, a
+    /// Raycast link): a Normal one at once, a Locked one only from the Now screen, where it
+    /// is started in plain sight (`SessionPresetLibrary.askToConfirm`). macOS Focus is the
+    /// exception: the person chose that preset for that Focus, so it starts as it is.
+    func startOrConfirm(_ preset: SessionPreset) async -> ActionFailure? {
+        guard preset.strictness == .normal else {
+            presets.askToConfirm(preset.id)
+            MainWindowOpener.shared.open(on: .now)
+            return nil
+        }
+        return await start(preset)
+    }
+
+    /// What an emergency pass can be used on now, in the pass sheet's order
+    /// (`EmergencyPassAvailability.targets`).
+    var emergencyPassTargets: [EmergencyPassTarget] {
+        EmergencyPassAvailability.targets(
+            passes: emergencyPasses, sessionID: session?.id, limitIDs: dailyLimits.map(\.id),
+            activeScheduleIDs: activeSchedules.map(\.id)
+        )
+    }
+
+    /// The preset that started the running session, when one did and it still exists.
+    var runningPreset: SessionPreset? {
+        guard let session, let mark = presets.mark, mark.sessionID == session.id else {
+            return nil
+        }
+        return presets.preset(id: mark.presetID)
+    }
+
+    /// Gotcha: read after the reply, which has already brought the new session into
+    /// `session`. A session that was already running (the daemon said so) is not marked.
+    private func markRunningSession(presetID: UUID, startedByFocus: Bool) {
+        guard let session, presets.mark?.sessionID != session.id else {
+            return
+        }
+        presets.record(PresetSessionMark(sessionID: session.id, presetID: presetID, startedByFocus: startedByFocus))
+        syncFocus()
+    }
+
+    /// Hands the running session and its preset to `focusSync`.
+    private func syncFocus() {
+        let focusName = presets.mark.flatMap { presets.preset(id: $0.presetID) }?.focusName
+        focusSync.update(runningSessionID: session?.id, mark: presets.mark, focusName: focusName)
     }
 
     /// "Keep", "Keep on" and "Cancel": withdraws a change that is waiting out its cooldown.
@@ -273,6 +357,15 @@ final class AppModel {
         take(snapshot)
         self.health = health
         rememberChoice(of: snapshot.session)
+        syncFocus()
+        // From the steadied parts `take` kept: the raw end time moves a little with every
+        // snapshot, and would rewrite the file every second.
+        if integration.isEnabled {
+            integration.update(IntegrationStatus(
+                linkScheme: OpenLinkInbox.shared.linkScheme, session: session, runningPreset: runningPreset,
+                presets: presets.presets, limits: limits
+            ))
+        }
         tabWatcher.update(with: snapshot)
         notifier.observe(snapshot, answering: request, now: .now)
     }
@@ -281,6 +374,9 @@ final class AppModel {
     /// one there is skipped, so its views are not redrawn.
     private func take(_ snapshot: StatusSnapshot) {
         hasStatus = true
+        if snapshot.lists != lists {
+            presets.forgetLists(notIn: snapshot.lists)
+        }
         lists = snapshot.lists
         alwaysOnRules = snapshot.alwaysOnRules
         isAdultPresetEnabled = snapshot.isAdultPresetEnabled
@@ -297,6 +393,8 @@ final class AppModel {
         activeBlocks = snapshot.activeBlocks
         isSessionRunning = snapshot.session != nil
         update = snapshot.update
+        // Steadied: the time a pass comes back moves by a little with each snapshot.
+        emergencyPasses = snapshot.emergencyPasses.steadied(after: emergencyPasses)
     }
 
     /// Writes down the lists and sites of a session the first time the daemon shows it. Taken

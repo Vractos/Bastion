@@ -59,10 +59,15 @@ struct BastionApp: App {
             connection: connection,
             tabWatcher: tabWatcher,
             notifier: notifier,
-            lastSessionListStore: LastSessionListStore(defaults: .standard)
+            lastSessionListStore: LastSessionListStore(defaults: .standard),
+            presets: SessionPresetLibrary(store: SessionPresetStore(defaults: .standard)),
+            focusSync: FocusSync(defaults: .standard),
+            integration: LocalIntegration(defaults: .standard)
         )
         // Before polling starts: a link that launched the app waits in the inbox until now.
         OpenLinkInbox.shared.connect(model)
+        // Before polling too: a Focus filter can run as soon as the app is up.
+        FocusFilterBridge.shared.connect(model)
         // Before any window: reopening Bastion asks the gate which window to show.
         OnboardingGate.shared.connect(model)
         // Started here, not in a view's task, so blocking keeps working with no window open.

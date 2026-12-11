@@ -7,10 +7,12 @@ struct RunningSessionView: View {
     let session: SessionStatus
     let cooldowns: Cooldowns
 
+    @Environment(AppModel.self) private var model
+
     var body: some View {
         // The two spacers are equal, so the countdown sits midway between top and bottom.
         VStack(alignment: .leading, spacing: 0) {
-            SessionKindLabel(strictness: session.strictness, size: .window)
+            SessionKindLabel(strictness: session.strictness, size: .window, presetName: model.runningPreset?.name)
                 .frame(height: 20)
             Spacer(minLength: 24)
             // The snapshot carries only the end time and stays the same while the session runs;

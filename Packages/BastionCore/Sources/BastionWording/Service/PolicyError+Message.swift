@@ -49,6 +49,14 @@ extension PolicyError {
             "The next open can’t start yet: the gap after the last one is still running."
         case .blockedForAnotherReason:
             "Something else blocks these sites right now, so an open would not unblock them."
+        case .emergencyPassesOff:
+            "Emergency passes are off. Turn them on in Settings."
+        case .noEmergencyPassLeft:
+            "Every emergency pass of this week is used."
+        case .nothingToLift:
+            "That isn’t running any more, so there is nothing to lift."
+        case .invalidEmergencyPassCount:
+            "That number of passes a week is not allowed."
         }
     }
 

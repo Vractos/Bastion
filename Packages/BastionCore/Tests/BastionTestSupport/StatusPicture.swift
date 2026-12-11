@@ -12,6 +12,7 @@ public struct StatusPicture {
     public var activeScheduleIDs: Set<UUID> = []
     public var limits: [LimitStatus] = []
     public var isUsageMeasured = true
+    public var emergencyPasses = EmergencyPassStatus.off
 
     public init(
         lists: [BlockList] = [],
@@ -21,7 +22,8 @@ public struct StatusPicture {
         schedules: [Schedule] = [],
         activeScheduleIDs: Set<UUID> = [],
         limits: [LimitStatus] = [],
-        isUsageMeasured: Bool = true
+        isUsageMeasured: Bool = true,
+        emergencyPasses: EmergencyPassStatus = .off
     ) {
         self.lists = lists
         self.cooldowns = cooldowns
@@ -31,13 +33,15 @@ public struct StatusPicture {
         self.activeScheduleIDs = activeScheduleIDs
         self.limits = limits
         self.isUsageMeasured = isUsageMeasured
+        self.emergencyPasses = emergencyPasses
     }
 
     public var snapshot: StatusSnapshot {
         StatusSnapshot(
             lists: lists, alwaysOnRules: [], isAdultPresetEnabled: false, cooldowns: cooldowns, session: session,
             pendingChanges: pendingChanges, schedules: schedules, activeScheduleIDs: activeScheduleIDs, limits: limits,
-            isUsageMeasured: isUsageMeasured, activeBlocks: ActiveBlocks(sources: [], includesAdultPreset: false)
+            isUsageMeasured: isUsageMeasured, activeBlocks: ActiveBlocks(sources: [], includesAdultPreset: false),
+            emergencyPasses: emergencyPasses
         )
     }
 

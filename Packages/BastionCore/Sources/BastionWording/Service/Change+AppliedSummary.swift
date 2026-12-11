@@ -49,6 +49,10 @@ extension Change {
             return Change.appliedSummary(ofUpdateTo: definition, replacing: old)
         case .deleteLimit(let limitID):
             return names[limitID].map { "The \($0) limit was deleted" } ?? "A limit was deleted"
+        case .setEmergencyPasses(let perWeek):
+            return perWeek == 0
+                ? "Emergency passes were turned off"
+                : "You now have \(CountText.text(perWeek, one: "emergency pass", other: "emergency passes")) a week"
         }
     }
 

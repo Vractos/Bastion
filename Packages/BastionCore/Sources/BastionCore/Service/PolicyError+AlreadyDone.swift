@@ -12,7 +12,10 @@ extension PolicyError {
         case (.cancelPendingChange, .unknownPendingChange), (.cancelSessionEndRequest, .nothingToChange),
              (.submit(.setEndEarlyWait), .nothingToChange), (.submit(.setLooseningCooldown), .nothingToChange),
              // A double click on the shield's button or on the Limits row's.
-             (.startOpen, .openAlreadyRunning):
+             (.startOpen, .openAlreadyRunning),
+             (.submit(.setEmergencyPasses), .nothingToChange),
+             // A second click on Use pass, for a limit or schedule the first one lifted.
+             (.useEmergencyPass, .nothingToChange):
             true
         default:
             false

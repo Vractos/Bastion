@@ -272,6 +272,9 @@ public enum LimitText {
     public static func state(
         of status: LimitStatus, isUsageMeasured: Bool, in context: WordingContext = .current
     ) -> String {
+        if status.isLiftedByPass {
+            return PassText.liftedLimitStatus
+        }
         if let count = status.limit.definition.allowance.opensPerDay {
             let left = "\(status.opensLeft) of \(count) left"
             switch OpenAvailability.of(status) {
@@ -294,6 +297,9 @@ public enum LimitText {
     public static func brief(
         of status: LimitStatus, isUsageMeasured: Bool, in context: WordingContext = .current
     ) -> String {
+        if status.isLiftedByPass {
+            return "No limit today"
+        }
         if let count = status.limit.definition.allowance.opensPerDay {
             let left = "\(status.opensLeft) of \(count)"
             switch OpenAvailability.of(status) {

@@ -9,7 +9,7 @@ enum NotificationRoute {
         switch kind {
         case .sessionEnded: .now
         case .limitAlmostUsed, .limitUsedUp: .limits
-        case .changeTookEffect: .settings
+        case .changeTookEffect, .passBack: .settings
         }
     }
 }

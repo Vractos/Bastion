@@ -16,15 +16,15 @@ public enum TakesEffectText {
     }
 
     /// The day a change applies, as the line names it. The line is written out whole for
-    /// each, rather than a day dropped into one sentence.
-    private enum EffectDay {
+    /// each, rather than a day dropped into one sentence. Also used for when a pass comes back.
+    enum EffectDay {
         case today
         case tomorrow
         /// A weekday within a week (`Saturday`), then a date (`21 Nov`).
         case on(String)
     }
 
-    private static func day(of date: Date, in context: WordingContext) -> EffectDay {
+    static func day(of date: Date, in context: WordingContext) -> EffectDay {
         let calendar = context.calendar
         if calendar.isDate(date, inSameDayAs: context.now) {
             return .today

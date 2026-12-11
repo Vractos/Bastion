@@ -29,6 +29,8 @@ public struct StatusSnapshot: Sendable, Codable, Equatable {
     /// Where the daemon is with installing an update. Not part of the state: the daemon
     /// adds it to every status (`withUpdate(_:)`).
     public let update: UpdateStatus
+    /// The emergency passes: how many are left and what they lifted.
+    public let emergencyPasses: EmergencyPassStatus
 
     public init(
         lists: [BlockList],
@@ -42,7 +44,8 @@ public struct StatusSnapshot: Sendable, Codable, Equatable {
         limits: [LimitStatus] = [],
         isUsageMeasured: Bool = false,
         activeBlocks: ActiveBlocks,
-        update: UpdateStatus = .idle
+        update: UpdateStatus = .idle,
+        emergencyPasses: EmergencyPassStatus = .off
     ) {
         self.lists = lists
         self.alwaysOnRules = alwaysOnRules
@@ -56,6 +59,7 @@ public struct StatusSnapshot: Sendable, Codable, Equatable {
         self.isUsageMeasured = isUsageMeasured
         self.activeBlocks = activeBlocks
         self.update = update
+        self.emergencyPasses = emergencyPasses
     }
 
     /// The same snapshot with the update's progress in it. The state builds the snapshot
@@ -73,7 +77,8 @@ public struct StatusSnapshot: Sendable, Codable, Equatable {
             limits: limits,
             isUsageMeasured: isUsageMeasured,
             activeBlocks: activeBlocks,
-            update: update
+            update: update,
+            emergencyPasses: emergencyPasses
         )
     }
 

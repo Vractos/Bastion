@@ -394,6 +394,7 @@ import Testing
                 minutesPerDay: 25
             )),
             .deleteLimit(limitID: UUID()),
+            .setEmergencyPasses(perWeek: 2),
         ]
         #expect(try Fixture.roundTripped(changes) == changes)
     }
@@ -403,7 +404,8 @@ import Testing
             .sessionIsLocked, .unknownList(listID: UUID()), .invalidDuration, .invalidSchedule,
             .unknownSchedule(scheduleID: UUID()), .invalidLimit, .unknownLimit(limitID: UUID()), .nameTaken,
             .notAnOpensLimit(limitID: UUID()), .noOpensLeft, .openAlreadyRunning, .waitingForGap,
-            .blockedForAnotherReason,
+            .blockedForAnotherReason, .emergencyPassesOff, .noEmergencyPassLeft, .nothingToLift,
+            .invalidEmergencyPassCount,
         ]
         #expect(try Fixture.roundTripped(errors) == errors)
     }
@@ -424,6 +426,9 @@ import Testing
             .reportUsage(limitIDs: [], measurement: .unmeasurable),
             .installUpdate(version: try ReleaseFixture.version("0.2.0")),
             .startOpen(limitID: UUID()),
+            .useEmergencyPass(target: .session(sessionID: UUID())),
+            .useEmergencyPass(target: .limit(limitID: UUID())),
+            .useEmergencyPass(target: .schedule(scheduleID: UUID())),
         ]
         #expect(try Fixture.roundTripped(requests) == requests)
 

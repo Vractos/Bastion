@@ -60,6 +60,10 @@ public enum PolicyLimits {
     /// back. Only after a flight east across more than four time zones does one reset come
     /// a few hours late.
     public static let shortestUsageDay: TimeInterval = 20 * 60 * 60
+    /// Emergency passes a week. 0, the default, means passes are off.
+    public static let emergencyPassesPerWeek: ClosedRange<Int> = 0...3
+    /// How long after its use a pass comes back, on the trusted clock.
+    public static let emergencyPassRecharge: TimeInterval = 7 * 24 * 60 * 60
 
     /// The form a name (of a list, a schedule or a limit) is checked and stored in.
     public static func trimmedName(_ name: String) -> String {

@@ -20,6 +20,7 @@ public enum ChangeTarget: Hashable, Sendable {
     case schedule(scheduleID: UUID)
     case newLimit
     case limit(limitID: UUID)
+    case emergencyPasses
 
     /// Whether the two are about the same thing, so that the newer change withdraws the
     /// queued one. The same target, or rules that share a rule in the same place: adding
@@ -66,6 +67,8 @@ extension Change {
             .newLimit
         case .updateLimit(let limitID, _), .deleteLimit(let limitID):
             .limit(limitID: limitID)
+        case .setEmergencyPasses:
+            .emergencyPasses
         }
     }
 }

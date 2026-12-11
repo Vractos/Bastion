@@ -10,13 +10,24 @@ public struct LimitStatus: Sendable, Codable, Equatable, Identifiable {
     /// Today's opens, for an opens limit; `nil` for time a day. Optional so that a status
     /// without it (from a daemon of before) still decodes.
     public let opens: OpensStatus?
+    /// `true` while an emergency pass lifts the limit for the rest of today: it blocks nothing
+    /// and counts nothing. Optional so that a status without it still decodes; missing reads
+    /// as not lifted, which keeps the sites blocked.
+    public let liftedByPass: Bool?
 
-    public init(limit: DailyLimit, usedSeconds: TimeInterval, isUsedUp: Bool, opens: OpensStatus? = nil) {
+    public init(
+        limit: DailyLimit, usedSeconds: TimeInterval, isUsedUp: Bool, opens: OpensStatus? = nil,
+        liftedByPass: Bool = false
+    ) {
         self.limit = limit
         self.usedSeconds = usedSeconds
         self.isUsedUp = isUsedUp
         self.opens = opens
+        self.liftedByPass = liftedByPass
     }
+
+    /// Whether an emergency pass lifts the limit for the rest of today.
+    public var isLiftedByPass: Bool { liftedByPass ?? false }
 
     public var id: UUID { limit.id }
 
@@ -24,7 +35,10 @@ public struct LimitStatus: Sendable, Codable, Equatable, Identifiable {
     /// daemon's own rule (`BlockReason.ofLimit`, `BlockReason.ofOpensLimit`). An opens limit
     /// does not depend on whether usage is measured.
     public func blockReason(isUsageMeasured: Bool) -> BlockReason? {
-        switch limit.definition.allowance {
+        if isLiftedByPass {
+            return nil
+        }
+        return switch limit.definition.allowance {
         case .timePerDay:
             BlockReason.ofLimit(id, isUsedUp: isUsedUp, isUsageMeasured: isUsageMeasured)
         case .opens:
@@ -95,7 +109,8 @@ public struct LimitStatus: Sendable, Codable, Equatable, Identifiable {
             return self
         }
         return LimitStatus(
-            limit: limit, usedSeconds: usedSeconds, isUsedUp: isUsedUp, opens: opens.steadied(after: previous.opens)
+            limit: limit, usedSeconds: usedSeconds, isUsedUp: isUsedUp, opens: opens.steadied(after: previous.opens),
+            liftedByPass: isLiftedByPass
         )
     }
 

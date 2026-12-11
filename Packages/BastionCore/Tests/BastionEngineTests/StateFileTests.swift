@@ -15,6 +15,9 @@ import Testing
     /// an opens limit whose open has ended, its raise waiting, and a session with a site of
     /// its own that is ending early.
     private mutating func busyState() throws -> BlockingState {
+        // Passes go on first: raising them waits the cooldown.
+        try scenario.submit(.setEmergencyPasses(perWeek: 2))
+        scenario.pass(24 * hour + 1)
         let social = try scenario.addList("Social", sites: "x.com")
         try scenario.submit(.addRules(rules: [try Fixture.rule("example.org")], to: .list(listID: social)))
         try scenario.submit(.addListWithRules(name: "Video", rules: [try Fixture.rule("youtube.com")]))
@@ -52,6 +55,9 @@ import Testing
         try scenario.startSession([social], rules: [try Fixture.rule("reddit.com")], for: 50 * minute, .normal)
         scenario.pass(7 * minute)
         try scenario.requestSessionEnd()
+        // One lift of each kind, so both shapes are in the file.
+        try scenario.useEmergencyPass(on: .limit(limitID: limit))
+        try scenario.useEmergencyPass(on: .schedule(scheduleID: workHours))
         return scenario.state
     }
 
@@ -230,6 +236,10 @@ import Testing
         "state.configuration.cooldowns",
         "state.configuration.cooldowns.endEarlyWait",
         "state.configuration.cooldowns.loosening",
+        // Added with emergency passes: a file from before has them off, none used, none lifted.
+        "state.configuration.emergencyPassesPerWeek",
+        "state.emergencyPassUses",
+        "state.passLifts",
         "state.configuration.isAdultPresetEnabled",
         "state.configuration.limits",
         // Added with opens limits: a limit saved before them is time a day.
@@ -313,12 +323,21 @@ import Testing
         "state.configuration.schedules.[].definition.weekdays",
         "state.configuration.schedules.[].id",
         "state.lastMeasuredUsageReport.seconds",
+        "state.emergencyPassUses.[].seconds",
         "state.openTimers.[].endedAt.seconds",
         "state.openTimers.[].limitID",
         "state.openTimers.[].plannedEnd",
         "state.openTimers.[].plannedEnd.seconds",
         "state.openTimers.[].startedAt",
         "state.openTimers.[].startedAt.seconds",
+        "state.passLifts.[].limit",
+        "state.passLifts.[].limit.dayStartedAt",
+        "state.passLifts.[].limit.dayStartedAt.seconds",
+        "state.passLifts.[].limit.limitID",
+        "state.passLifts.[].schedule",
+        "state.passLifts.[].schedule.dayStartedAt",
+        "state.passLifts.[].schedule.dayStartedAt.seconds",
+        "state.passLifts.[].schedule.scheduleID",
         "state.pendingChanges.[].appliesAt",
         "state.pendingChanges.[].appliesAt.seconds",
         "state.pendingChanges.[].change",

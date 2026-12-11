@@ -321,6 +321,8 @@ public actor BlockingCoordinator {
             admitUpdate(to: version, at: reading)
         case .startOpen(let limitID):
             try state.startOpen(limitID: limitID, at: reading)
+        case .useEmergencyPass(let target):
+            try state.useEmergencyPass(on: target, at: reading)
         }
     }
 

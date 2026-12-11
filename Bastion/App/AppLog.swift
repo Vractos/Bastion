@@ -14,6 +14,10 @@ enum AppLog {
     nonisolated static let updates = Logger(subsystem: subsystem, category: "updates")
     /// The bastion:// links of the shield's Open button. Never the token or the site.
     nonisolated static let links = Logger(subsystem: subsystem, category: "links")
+    /// macOS Focus: the helper shortcut and the Focus filter.
+    nonisolated static let focus = Logger(subsystem: subsystem, category: "focus")
+    /// Local integrations (Raycast): the status file, the token and start links. Never the token.
+    nonisolated static let integrations = Logger(subsystem: subsystem, category: "integrations")
     /// Marks each look of the tab watcher at a browser, so Instruments (os_signpost) can
     /// measure what it costs the main thread. Only browser names, never a page.
     nonisolated static let watcherSignposter = OSSignposter(logger: watcher)

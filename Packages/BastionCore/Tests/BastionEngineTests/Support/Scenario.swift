@@ -50,6 +50,11 @@ struct Scenario {
         try state.startOpen(limitID: limitID, at: clock.reading)
     }
 
+    @discardableResult
+    mutating func useEmergencyPass(on target: EmergencyPassTarget) throws(PolicyError) -> [StateEvent] {
+        try state.useEmergencyPass(on: target, at: clock.reading)
+    }
+
     /// Creates a list with the given sites and returns its ID.
     mutating func addList(_ name: String, sites: String...) throws -> UUID {
         try submit(.addList(name: name))

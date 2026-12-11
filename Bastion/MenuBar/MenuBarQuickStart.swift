@@ -2,8 +2,9 @@ import BastionCore
 import BastionWording
 import SwiftUI
 
-/// Three lengths that start a Normal session at once, with the lists and sites of the most
-/// recent session. Locked sessions and other lists or sites are started from the main window.
+/// The saved session presets, or with none saved three lengths that start a Normal session at
+/// once with the lists and sites of the most recent session. A Normal preset starts at once;
+/// a Locked one opens the Now screen, so it is never started from a glance at the panel.
 /// Opens of a limit never start here: only from the shield or from Limits.
 struct MenuBarQuickStart: View {
     /// The lists that exist now.
@@ -18,20 +19,12 @@ struct MenuBarQuickStart: View {
     @State private var failure: ActionFailure?
 
     var body: some View {
-        // Worked out once for the whole panel; the pills and the caption all depend on it.
-        // The daemon's rule for a session with nothing to block.
-        let hasSomethingToBlock = !NamedSelection.choosesNothing(
-            listIDs: Set(listsToBlock.map(\.id)), rules: rulesToBlock
-        )
-        VStack(alignment: .leading, spacing: 8) {
-            GroupLabel("Start a session")
-            HStack(spacing: 8) {
-                ForEach(SessionPresets.durations, id: \.self) { duration in
-                    presetButton(for: duration, isEnabled: hasSomethingToBlock)
-                }
+        Group {
+            if model.presets.presets.isEmpty {
+                lengths
+            } else {
+                presets
             }
-            .disabled(!hasSomethingToBlock)
-            caption(hasSomethingToBlock: hasSomethingToBlock)
         }
         // A failure is about the click that caused it: gone once the panel has been closed.
         // (A session that starts removes this view, and the failure with it.)
@@ -41,6 +34,80 @@ struct MenuBarQuickStart: View {
             }
         }
         .onDisappear { failure = nil }
+    }
+
+    // MARK: - Presets
+
+    private var presets: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            GroupLabel("Start a session")
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+                ForEach(model.presets.presets) { preset in
+                    presetButton(for: preset)
+                }
+            }
+            caption(presetsExplanation)
+        }
+    }
+
+    private func presetButton(for preset: SessionPreset) -> some View {
+        let isEnabled = preset.blocksSomething(lists: lists)
+        return Button {
+            start(preset)
+        } label: {
+            VStack(spacing: 0) {
+                Text(preset.name)
+                    .typeScale(.body, weight: .medium)
+                    .foregroundStyle(isEnabled ? Color.bastionText : Color.bastionTextSecondary)
+                // A padlock, not "· Locked": the pill is too narrow for both.
+                HStack(spacing: 3) {
+                    if preset.strictness == .locked {
+                        LineIcon(.smallPadlock)
+                            .sized()
+                            .accessibilityLabel("Locked")
+                    }
+                    Text(DurationText.label(forDuration: preset.duration))
+                }
+                .typeScale(.caption)
+                .foregroundStyle(Color.bastionTextSecondary)
+            }
+            .lineLimit(1)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+        }
+        .secondaryGlassButton()
+        .controlSize(.extraLarge)
+        .disabled(!isEnabled)
+    }
+
+    private var presetsExplanation: String {
+        model.presets.presets.contains { $0.strictness == .locked }
+            ? "A Locked preset opens Bastion to confirm."
+            : "Each starts its session at once."
+    }
+
+    private func start(_ preset: SessionPreset) {
+        Task { failure = await model.startOrConfirm(preset) }
+    }
+
+    // MARK: - Lengths
+
+    @ViewBuilder private var lengths: some View {
+        // Worked out once for the whole panel; the pills and the caption all depend on it.
+        // The daemon's rule for a session with nothing to block.
+        let hasSomethingToBlock = !NamedSelection.choosesNothing(
+            listIDs: Set(listsToBlock.map(\.id)), rules: rulesToBlock
+        )
+        VStack(alignment: .leading, spacing: 8) {
+            GroupLabel("Start a session")
+            HStack(spacing: 8) {
+                ForEach(SessionLengths.durations, id: \.self) { duration in
+                    presetButton(for: duration, isEnabled: hasSomethingToBlock)
+                }
+            }
+            .disabled(!hasSomethingToBlock)
+            caption(explanation(hasSomethingToBlock: hasSomethingToBlock))
+        }
     }
 
     private func presetButton(for duration: Double, isEnabled: Bool) -> some View {
@@ -63,8 +130,8 @@ struct MenuBarQuickStart: View {
     }
 
     /// A failure takes the place of the explanation: this panel has no alert to show it in.
-    private func caption(hasSomethingToBlock: Bool) -> some View {
-        Text(failure?.message ?? explanation(hasSomethingToBlock: hasSomethingToBlock))
+    private func caption(_ explanation: String) -> some View {
+        Text(failure?.message ?? explanation)
             .typeScale(.caption)
             .foregroundStyle(failure == nil ? Color.bastionTextSecondary : Color.bastionText)
             .lineLimit(captionLineLimit)

@@ -49,6 +49,11 @@ public struct BlockingState: Sendable, Equatable {
     /// The last open of each opens limit, at most one per limit: running, or ended with its
     /// gap counted from its end. Kept until the limit is deleted or stops being an opens limit.
     public internal(set) var openTimers: [OpenTimer]
+    /// When each emergency pass of the last week was used, oldest first. A pass comes back
+    /// `PolicyLimits.emergencyPassRecharge` after its use, on the trusted clock.
+    public internal(set) var emergencyPassUses: [TrustedInstant]
+    /// The limits and schedules that a pass lifted and that are still lifted.
+    var passLifts: [PassLift]
 
     /// A fresh state with nothing blocked, whose clock starts now.
     public init(startingAt reading: ClockReading) {
@@ -63,6 +68,8 @@ public struct BlockingState: Sendable, Equatable {
         isUsageUnmeasurable = false
         isUsageMeasured = false
         openTimers = []
+        emergencyPassUses = []
+        passLifts = []
     }
 
     /// Moves time forward: ends a finished session, applies the changes that came due, ends
@@ -94,6 +101,7 @@ public struct BlockingState: Sendable, Equatable {
         events += next.updateActiveSchedules()
         // A limit that was just deleted takes its usage with it.
         events += next.updateUsageDay()
+        events += next.updatePassLifts()
         events += next.updateUsageMeasurement()
         self = next
         return events
@@ -104,7 +112,7 @@ public struct BlockingState: Sendable, Equatable {
         let elapsed = clock.advance(to: reading)
         skipUsageSilence(whileNotRunningFor: elapsed)
         return endSessionIfFinished() + applyDueChanges() + updateOpens() + updateActiveSchedules()
-            + updateUsageDay()
+            + updateUsageDay() + updatePassLifts()
     }
 
     private mutating func endSessionIfFinished() -> [StateEvent] {
@@ -168,6 +176,8 @@ extension BlockingState: Codable {
         case isUsageUnmeasurable
         case isUsageMeasured
         case openTimers
+        case emergencyPassUses
+        case passLifts
     }
 
     /// Written by hand so that fields added later get a default instead of failing the whole
@@ -198,5 +208,8 @@ extension BlockingState: Codable {
         isUsageMeasured = try container.decodeIfPresent(Bool.self, forKey: .isUsageMeasured) ?? false
         // A file from before opens: none was ever started.
         openTimers = try container.decodeIfPresent([OpenTimer].self, forKey: .openTimers) ?? []
+        // A file from before passes: none was ever used.
+        emergencyPassUses = try container.decodeIfPresent([TrustedInstant].self, forKey: .emergencyPassUses) ?? []
+        passLifts = try container.decodeIfPresent([PassLift].self, forKey: .passLifts) ?? []
     }
 }
