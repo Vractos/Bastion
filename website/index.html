@@ -23,6 +23,7 @@
 <link rel="canonical" href="https://bastion.viniciusr.com/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
+<script src="analytics.js" defer></script>
 <script src="main.js" defer></script>
 </head>
 <body>
@@ -37,7 +38,7 @@
     <a href="#how-it-holds">How it holds</a>
     <a href="#open-source">Open source</a>
   </nav>
-  <a class="nav-cta" href="#install">Install</a>
+  <a class="nav-cta" href="#install" data-analytics="cta_clicked" data-analytics-label="nav_install">Install</a>
 </header>
 
 <main>
@@ -46,11 +47,11 @@
     <p class="lead">Bastion keeps the sites that pull you away out of reach, in any browser, not just Safari. And it holds, even when you'd rather it didn't.</p>
     <div class="hero-actions">
       <div class="buttons">
-        <a class="button" href="#install">
+        <a class="button" href="#install" data-analytics="cta_clicked" data-analytics-label="hero_get_bastion">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M3 13h10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Get Bastion
         </a>
-        <a class="button soft" href="https://github.com/Vractos/Bastion">Read the source</a>
+        <a class="button soft" href="https://github.com/Vractos/Bastion" data-analytics="cta_clicked" data-analytics-label="hero_read_source">Read the source</a>
       </div>
       <p class="fine">Free and open source · macOS 27 on Apple silicon</p>
     </div>
