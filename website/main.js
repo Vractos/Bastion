@@ -303,11 +303,14 @@ function setUpLedger() {
   action.addEventListener('click', () => {
     if (state === 'open') {
       state = 'blocked';
+      window.bastionAnalytics?.capture('demo_block_toggled', { action: 'block' });
+      window.bastionAnalytics?.log('info', 'ledger demo: block applied', { action: 'block' });
       addRow(`<span class="dot green"></span>
         <div class="log-main"><span class="log-title">Block x.com</span><span class="log-sub">Blocking more · applied now</span></div>
         <div class="log-trail"><span class="done">Done</span></div>`);
     } else if (state === 'blocked') {
       state = 'waiting';
+      window.bastionAnalytics?.capture('demo_block_toggled', { action: 'unblock_requested' });
       const endsAt = Date.now() + COOLDOWN_MS;
       const row = addRow(`<span class="dot amber"></span>
         <div class="log-main"><span class="log-title">Unblock x.com</span><span class="log-sub">Blocking less · applies ${opensAt(endsAt)}</span></div>
@@ -315,6 +318,7 @@ function setUpLedger() {
       row.querySelector('[data-cancel]').addEventListener('click', () => {
         // Cancelling an unblock blocks more, so it applies at once.
         state = 'blocked';
+        window.bastionAnalytics?.capture('demo_block_toggled', { action: 'unblock_cancelled' });
         pending = null;
         row.querySelector('.dot').className = 'dot';
         row.querySelector('.log-sub').textContent = 'Cancelled · x.com stays blocked';
@@ -364,6 +368,7 @@ function setUpCopy() {
       // No clipboard access (a page served over plain HTTP, or a refused permission):
       // select the command so the visitor can copy it themselves.
       console.warn('Bastion website: could not copy the install command.', error);
+      window.bastionAnalytics?.log('warn', 'install command copy failed, fell back to selection', { error_name: error?.name });
       const range = document.createRange();
       range.selectNodeContents(command);
       const selection = getSelection();

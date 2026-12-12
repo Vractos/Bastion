@@ -1,9 +1,9 @@
 // Bastion website: PostHog analytics for the marketing pages only.
 //
-// The project API key is public by design (it ships in the browser). At publish
-// time, .github/workflows/pages.yml replaces the placeholders below from the
-// repository secrets POSTHOG_PROJECT_API_KEY and (optional) POSTHOG_API_HOST.
-// Local previews and deploys without that secret leave analytics off.
+// The project API key is public by design (it ships in the browser), so the real
+// key and host are embedded below: this site has no bundler to read env vars from.
+// (.github/workflows/pages.yml can still swap in other values at publish time, but
+// only while the constants hold the __NAME__ placeholders.)
 //
 // Tracking is cookieless: PostHog stores nothing in cookies or local storage,
 // and never creates person profiles. Page views are automatic; custom events
@@ -27,12 +27,36 @@ function loadPostHog(token, host) {
     defaults: '2026-08-30',
     cookieless_mode: 'always',
     person_profiles: 'never',
+    // Structured logs: only lines sent through bastionAnalytics.log reach PostHog Logs.
+    // console.* autocapture stays off, so the site's other output is not exported.
+    logs: {
+      serviceName: 'bastion-website',
+      environment: location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? 'development' : 'production',
+    },
+    loaded: () => log('info', 'website analytics ready', { page_path: location.pathname }),
+    // Uncaught errors and unhandled promise rejections reach PostHog error tracking.
+    capture_exceptions: {
+      capture_unhandled_errors: true,
+      capture_unhandled_rejections: true,
+      capture_console_errors: false,
+    },
   });
 }
 
 function capture(event, properties) {
   if (!window.posthog || typeof window.posthog.capture !== 'function') return;
   window.posthog.capture(event, properties);
+}
+
+// Structured log line for PostHog Logs. A safe no-op until the SDK has loaded.
+// level: trace | debug | info | warn | error | fatal. Attributes must not carry user data.
+function log(level, body, attributes) {
+  try {
+    const logger = window.posthog && window.posthog.logger;
+    if (logger && typeof logger[level] === 'function') logger[level](body, attributes);
+  } catch (error) {
+    // Logging must never break the page.
+  }
 }
 
 // Clicks on links/buttons marked with data-analytics="event_name".
@@ -50,7 +74,7 @@ function setUpClickTracking() {
   });
 }
 
-window.bastionAnalytics = { capture };
+window.bastionAnalytics = { capture, log };
 
 if (configured(PROJECT_API_KEY) && configured(API_HOST)) {
   loadPostHog(PROJECT_API_KEY, API_HOST);
