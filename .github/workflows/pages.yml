@@ -35,6 +35,32 @@ jobs:
       - name: Copy the site
         run: rsync -a --exclude '/README.md' website/ _site/
 
+      # PostHog's project API key is public (it runs in the browser). Keep it in the
+      # repository secret POSTHOG_PROJECT_API_KEY so it is not committed. Optional
+      # POSTHOG_API_HOST defaults to the US Cloud host. Without the key, analytics.js
+      # stays a no-op and the site still publishes.
+      - name: Inject PostHog config
+        env:
+          POSTHOG_PROJECT_API_KEY: ${{ secrets.POSTHOG_PROJECT_API_KEY }}
+          POSTHOG_API_HOST: ${{ secrets.POSTHOG_API_HOST }}
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+          import os
+
+          path = Path("_site/analytics.js")
+          text = path.read_text()
+          key = os.environ.get("POSTHOG_PROJECT_API_KEY", "").strip()
+          host = os.environ.get("POSTHOG_API_HOST", "").strip() or "https://us.i.posthog.com"
+          if key:
+              text = text.replace("__POSTHOG_PROJECT_API_KEY__", key)
+              text = text.replace("__POSTHOG_API_HOST__", host)
+              path.write_text(text)
+              print("PostHog analytics configured.")
+          else:
+              print("POSTHOG_PROJECT_API_KEY is unset; shipping without analytics.")
+          PY
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

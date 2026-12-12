@@ -7,7 +7,7 @@
 //    Bastion's window comes back. Every countdown shows the same session.
 // 3. Arch: the browsers travel along an arch around Bastion's gate.
 // 4. Ledger: blocking x.com applies at once; unblocking it waits 24 hours, live.
-// 5. The install command's Copy button.
+// 5. The install command's Copy button (and its analytics event).
 // 6. The rune: the door of the closing mark lights up once.
 //
 // With Reduce Motion on, every wait is skipped, so each part shows its finished state.
@@ -359,6 +359,7 @@ function setUpCopy() {
     try {
       await navigator.clipboard.writeText(command.textContent.trim());
       say('Copied');
+      window.bastionAnalytics?.capture('install_command_copied', { method: 'clipboard' });
     } catch (error) {
       // No clipboard access (a page served over plain HTTP, or a refused permission):
       // select the command so the visitor can copy it themselves.
@@ -369,6 +370,7 @@ function setUpCopy() {
       selection.removeAllRanges();
       selection.addRange(range);
       say('Selected');
+      window.bastionAnalytics?.capture('install_command_copied', { method: 'selected' });
     }
   });
 }

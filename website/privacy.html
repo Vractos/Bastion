@@ -22,6 +22,7 @@
 <link rel="canonical" href="https://bastion.viniciusr.com/privacy.html">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
+<script src="analytics.js" defer></script>
 </head>
 <body>
 
@@ -30,7 +31,7 @@
     <svg width="22" height="22" viewBox="0 0 18 18" aria-hidden="true"><path class="mark-arch" d="M2 16V9 A7 7 0 0 1 16 9 V16 H14 V9 A5 5 0 0 0 4 9 V16Z"/><path class="mark-door" d="M6 16V9 A3 3 0 0 1 12 9 V16Z"/></svg>
     Bastion
   </a>
-  <a class="nav-cta" href="index.html#install">Install</a>
+  <a class="nav-cta" href="index.html#install" data-analytics="cta_clicked" data-analytics-label="privacy_nav_install">Install</a>
 </header>
 
 <main class="doc">
@@ -49,7 +50,7 @@
   <p>The install command and every update download the release from GitHub. GitHub sees your network address for those downloads too. The <a href="https://github.com/Vractos/Bastion#install">README</a> explains each step the install command takes.</p>
 
   <h2>This website</h2>
-  <p>This website sets no cookies, runs no analytics and loads nothing from other sites. The service that hosts it may keep the usual request logs.</p>
+  <p>This website uses <a href="https://posthog.com/">PostHog</a> for visitor analytics: which pages are opened, and a few actions such as copying the install command. The script loads from PostHog's servers. Tracking is cookieless: Bastion asks PostHog not to store cookies or browser storage, and not to build person profiles. PostHog still receives the usual request metadata (including your network address) and the events themselves. The service that hosts the site may keep its own request logs.</p>
 
   <h2>Questions</h2>
   <p>Bastion is open source, so all of this can be checked in the <a href="https://github.com/Vractos/Bastion">code</a>. To report a security problem, read the <a href="https://github.com/Vractos/Bastion/blob/main/SECURITY.md">security policy</a>.</p>
