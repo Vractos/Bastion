@@ -52,8 +52,12 @@ function setUpClickTracking() {
 
 window.bastionAnalytics = { capture };
 
-if (configured(PROJECT_API_KEY)) {
-  const host = configured(API_HOST) ? API_HOST : 'https://us.i.posthog.com';
-  loadPostHog(PROJECT_API_KEY, host);
+if (configured(PROJECT_API_KEY) && configured(API_HOST)) {
+  loadPostHog(PROJECT_API_KEY, API_HOST);
   setUpClickTracking();
+} else if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+  // Local preview without the Pages inject: loud so events are not silently missed.
+  console.error(
+    'POSTHOG_PROJECT_API_KEY / POSTHOG_API_HOST required by PostHog are missing or un-configured, this causes events to be silently missed. This error stops appearing once those repository secrets are injected at publish time.',
+  );
 }

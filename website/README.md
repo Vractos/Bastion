@@ -32,11 +32,18 @@ changes it. It can also be started by hand from the Actions tab. This README is 
 published; `icons/README.md` is, because it holds the logos' licences. The custom domain is
 set in the repository's Settings > Pages, with a CNAME record that points to the Pages host.
 
-For analytics, set the repository secret `POSTHOG_PROJECT_API_KEY` to the PostHog project
-API key (Project settings → Project API key). Optionally set `POSTHOG_API_HOST` (defaults
-to `https://us.i.posthog.com`; use `https://eu.i.posthog.com` for EU Cloud). The workflow
-writes those values into `analytics.js` before upload. Without the key, the site still
-publishes and analytics stays off.
+For analytics, set these repository secrets (Settings → Secrets and variables → Actions):
+
+- `POSTHOG_PROJECT_API_KEY` — Project settings → Project API key (`phc_…`).
+- `POSTHOG_API_HOST` — the project's ingestion host from PostHog (US Cloud:
+  `https://us.i.posthog.com`; EU Cloud: `https://eu.i.posthog.com`).
+
+The workflow writes those values into `analytics.js` before upload. Without them, the site
+still publishes and analytics stays off.
+
+Because the site uses cookieless tracking, also turn on **Cookieless tracking** under
+PostHog → Settings → Web analytics. Without that project setting, PostHog discards the
+events.
 
 ## Keeping it true
 
