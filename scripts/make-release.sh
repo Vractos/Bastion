@@ -243,6 +243,7 @@ check_can_publish() {
 # anything is sent.
 publish() {
     local version="$1"
+    # Must match .github/workflows/ci.yml (tags: "v*"), which runs CI for each release tag.
     local tag="v$version"
     local repository="$github_owner/$github_repository"
     local zip="$release_root/Bastion-$version.zip"
