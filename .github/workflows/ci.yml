@@ -1,8 +1,40 @@
 name: CI
 
+# Runs for pull requests and for main only: a push to a branch with an open pull request
+# would otherwise start two runs, one per ref, which the concurrency group cannot merge.
+#
+# The paths skip the macOS runner when nothing it builds or checks changed: the website, the
+# docs, Markdown and the Raycast extension (which this workflow does not build). Order
+# matters: a later pattern overrides an earlier one. README.md comes back in because
+# check-invariants.sh checks its install command.
+#
+# Gotcha: a workflow skipped by path filters leaves its check "Pending". If main ever
+# requires this check, a website-only pull request cannot merge; move the filter into the job
+# then (a skipped job counts as passed).
+#
+# Keep the two path lists the same.
 on:
   push:
+    branches: [main]
+    paths:
+      - "**"
+      - "!website/**"
+      - "!docs/**"
+      - "!Integrations/**"
+      - "!.github/workflows/pages.yml"
+      - "!**/*.md"
+      - "!LICENSE"
+      - "README.md"
   pull_request:
+    paths:
+      - "**"
+      - "!website/**"
+      - "!docs/**"
+      - "!Integrations/**"
+      - "!.github/workflows/pages.yml"
+      - "!**/*.md"
+      - "!LICENSE"
+      - "README.md"
 
 permissions:
   contents: read
